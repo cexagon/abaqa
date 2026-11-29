@@ -511,3 +511,5 @@ dialog .big-go { width: 100%; }
 .slots.n3 .slot, .slots.n4 .slot { width: clamp(110px, 15vh, 150px); height: clamp(110px, 15vh, 150px); }
 @media (max-width: 700px) { .slots.n4 .slot { width: 72px; height: 72px; } .slots.n3 .slot { width: 88px; height: 88px; } .ch img.pc { height: 48%; } }
 .ch .scene { width: 96%; }
+#sec[data-sec="santun"] .tile[aria-pressed="true"] small, #sec[data-sec="rasa"] .tile[aria-pressed="true"] small, #sec[data-sec="urut"] .tile[aria-pressed="true"] small { color: #fff; }
+.m-art .seqart img { width: min(62px, 25cqw); }

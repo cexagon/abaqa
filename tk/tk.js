@@ -281,7 +281,14 @@
     var lines = mini ? '' : '<line x1="4" x2="96" y1="12" y2="12" class="gl"/><line x1="4" x2="96" y1="45" y2="45" class="gl mid"/><line x1="4" x2="96" y1="80" y2="80" class="gl base"/><line x1="4" x2="96" y1="108" y2="108" class="gl"/>';
     var guide = x.g.map(function (d) { return '<path d="' + d + '" class="tg"/>'; }).join('');
     if (mini) return '<svg class="tr-mini" viewBox="0 5 100 108" aria-hidden="true"><g class="tr-g">' + guide + '</g></svg>';
-    var dots = x.g.map(function (d, i) { var m = /^M\s*([-\d.]+)[ ,]+([-\d.]+)/.exec(d); return '<g class="sd" data-s="' + i + '"><circle cx="' + m[1] + '" cy="' + m[2] + '" r="4.6"/><text x="' + m[1] + '" y="' + (+m[2] + 2.2) + '">' + (i + 1) + '</text></g>'; }).join('');
+    var placed = [];
+    var dots = x.g.map(function (d, i) {
+      var m = /^M\s*([-\d.]+)[ ,]+([-\d.]+)/.exec(d), cx = +m[1], cy = +m[2];
+      /* titik mulai yang berdekatan digeser ke kanan supaya nomornya tidak bertumpuk */
+      while (placed.some(function (p) { return Math.hypot(p[0] - cx, p[1] - cy) < 9.6; })) cx += 9.6;
+      placed.push([cx, cy]);
+      return '<g class="sd" data-s="' + i + '"><circle cx="' + cx + '" cy="' + cy + '" r="4.6"/><text x="' + cx + '" y="' + (cy + 2.2) + '">' + (i + 1) + '</text></g>';
+    }).join('');
     return '<div class="trace"><svg class="tr-svg" viewBox="0 0 100 115" role="img" aria-label="Tebalkan ' + esc(x.h) + '">' + lines +
       '<g class="tr-g">' + guide + '</g><g class="tr-d">' + x.g.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g><g class="tr-ink"></g>' + dots + '</svg>' +
       '<button class="tr-clear" type="button"><svg aria-hidden="true"><use href="#i-replay"/></svg>Ulangi</button></div>';
@@ -336,7 +343,7 @@
     else if (id === 'bawah') h += meja + cat(108, 108);
     else if (id === 'kiri') h += meja + cat(2, 108);
     else if (id === 'kanan') h += meja + cat(214, 108);
-    else if (id === 'dalam') h += '<image href="aset/cat-face.svg" x="108" y="34" width="84" height="84"/><image href="aset/basket.svg" x="84" y="62" width="132" height="132"/>';
+    else if (id === 'dalam') h += '<image href="aset/cat.svg" x="106" y="54" width="88" height="84"/><image href="aset/basket.svg" x="84" y="62" width="132" height="132"/>';
     else h += '<image href="aset/package.svg" x="8" y="100" width="92" height="92"/><image href="aset/package.svg" x="200" y="100" width="92" height="92"/>' + cat(108, 108);
     return '<svg class="scene" viewBox="0 6 300 190" aria-hidden="true">' + h + '</svg>';
   }
@@ -347,17 +354,17 @@
     speak: function (x) { return [cap(hurufNama(x.h)) + '.', 300, 'Mulai dari titik nomor satu, ikuti garisnya.']; },
     stage: function (x) { return traceSVG(x); }, after: traceInit
   };
-  function kalHTML(c) { return '<span class="kal">' + c.k.split(' ').map(function (w) { return '<button class="kw" type="button" data-say="' + w + '">' + esc(w) + '</button>'; }).join(' ') + '</span>'; }
+  function kalHTML(c) { return '<span class="kal">' + c.k.split(' ').map(function (w) { return '<button class="kw" type="button" data-say="' + w.replace(/[.]/g, '') + '">' + esc(w) + '</button>'; }).join(' ') + '</span>'; }
   SEC.kalimat = {
     name: 'Baca Kalimat', say: 'Baca kalimat', list: T3.kalimat || [], tint: '#D4EFF1', hue: '#00838F', deep: '#005E66', idle: 'kalimat', tahap: 3, wide: true, qname: 'Main',
     id: function (c) { return c.k; }, glyph: function (c) { return esc(c.k); }, tile: function (c) { return '<span class="tk">' + esc(c.k) + '</span>'; }, label: function (c) { return c.k; },
-    speak: function (c) { var w = c.k.split(' '), o = []; w.forEach(function (x, i) { if (i) o.push(250); o.push(x); }); o.push(450, cap(c.k) + '.'); return o; },
+    speak: function (c) { var w = c.k.replace(/[.]/g, '').split(' '), o = []; w.forEach(function (x, i) { if (i) o.push(250); o.push(x); }); o.push(450, c.k); return o; },
     stage: function (c) { return '<div class="st-main">' + imgs(KB[c.b].gambar, c.n, 'st-gi') + '</div><div class="st-word kal-big">' + kalHTML(c) + '</div>'; },
     makeQ: function () {
       var out = [], seen = {};
       while (out.length < 5) {
         var b = rnd(0, KB.length - 1), ada = Math.random() < .6, n = ada ? rnd(1, 3) : 1;
-        var k = ada ? 'ada ' + SATU[n] + ' ' + KB[b].kata : (Math.random() < .5 ? 'ini ' : 'itu ') + KB[b].kata;
+        var k = (ada ? 'Ada ' + SATU[n] + ' ' + KB[b].kata : (Math.random() < .5 ? 'Ini ' : 'Itu ') + KB[b].kata) + '.';
         if (seen[k]) continue; seen[k] = 1;
         var opts = [{ b: b, n: n }], has = {}; has[b + '-' + n] = 1;
         function add(o) { var key = o.b + '-' + o.n; if (!has[key] && opts.length < 3) { has[key] = 1; opts.push(o); } }
@@ -383,13 +390,13 @@
       return shuffle(pool).slice(0, 5).map(function (p) {
         var o = [p.r], keys = {}; keys[p.r.kunci] = 1;
         shuffle(T3.rasa).forEach(function (r) { if (!keys[r.kunci] && o.length < 3) { keys[r.kunci] = 1; o.push(r); } });
-        return { ask: p.c + ' Bagaimana perasaannya?', text: p.c, win: p.r.nama, choices: shuffle(o).map(function (r) { return { html: picCard(r.gambar, r.nama), label: r.nama, ok: r === p.r }; }) };
+        return { ask: p.c + ' Perasaan apa ini?', text: p.c, win: p.r.nama, choices: shuffle(o).map(function (r) { return { html: picCard(r.gambar, r.nama), label: r.nama, ok: r === p.r }; }) };
       });
     }
   };
   SEC.santun = {
     name: 'Kata Santun', say: 'Kata santun', list: T3.santun || [], tint: '#EFE5DD', hue: '#795548', deep: '#4E342E', idle: 'kata', tahap: 3, wide: true, qname: 'Main',
-    id: function (s) { return s.kata; }, glyph: function (s) { return img(s.gambar, 'tp'); }, tile: function (s) { return img(s.gambar, 'tp') + '<small>' + esc(s.kata) + '</small>'; },
+    id: function (s) { return s.kata; }, glyph: function (s) { return img(s.gambar, 'tp'); }, tile: function (s) { return img(s.gambar, 'tp') + '<small>' + esc(s.pendek || s.kata) + '</small>'; },
     label: function (s) { return s.kata; },
     speak: function (s) { return [(s.ucap || s.kata) + '.', 350, 'Kita ucapkan ' + s.kapan + '.', 400, s.cerita[0]]; },
     stage: function (s) { return '<div class="st-main">' + img(s.gambar, 'st-pic') + '</div><div class="st-word">' + esc(s.kata) + '</div><p class="st-note">Diucapkan ' + esc(s.kapan) + '.<br><b>Contoh:</b> ' + esc(s.cerita[0]) + '</p>'; },
@@ -407,7 +414,7 @@
     name: 'Urutan Kegiatan', say: 'Urutan kegiatan', list: T3.urut || [], tint: '#ECE4FA', hue: '#5E35B1', deep: '#41237F', idle: 'kegiatan', tahap: 3, wide: true, qname: 'Susun',
     id: function (u) { return u.nama; }, glyph: function (u) { return img(u.gambar, 'tp'); }, tile: function (u) { return img(u.gambar, 'tp') + '<small>' + esc(u.nama) + '</small>'; },
     label: function (u) { return u.nama; },
-    speak: function (u) { var o = [u.nama + '.']; u.langkah.forEach(function (l, i) { o.push(300, cap(numWord(i + 1)) + ', ' + l.t.toLowerCase() + '.'); }); return o; },
+    speak: function (u) { var urut = ['Pertama', 'Kedua', 'Ketiga', 'Keempat']; var o = [u.nama + '.']; u.langkah.forEach(function (l, i) { o.push(300, urut[i] + ', ' + l.t.toLowerCase() + '.'); }); return o; },
     stage: function (u) { return '<ol class="steps n' + u.langkah.length + '">' + u.langkah.map(function (l, i) { return '<li><button type="button" class="step" data-say="' + esc(l.t) + '"><b>' + (i + 1) + '</b>' + img(l.g) + '<small>' + esc(l.t) + '</small></button></li>'; }).join('') + '</ol><div class="st-word sm">' + esc(u.nama) + '</div>'; },
     makeQ: function () {
       return shuffle(T3.urut).slice(0, 5).map(function (u) {
@@ -434,19 +441,19 @@
         if (t === 'sesudah' || t === 'sebelum') {
           n = t === 'sesudah' ? rnd(1, 19) : rnd(2, 20); var r = t === 'sesudah' ? n + 1 : n - 1, o = [r];
           shuffle([r - 2, r - 1, r + 1, r + 2, n]).forEach(function (v) { if (v >= 1 && v <= 20 && o.indexOf(v) < 0 && o.length < 3) o.push(v); });
-          q = { ask: 'Angka ' + t + ' ' + numWord(n) + '?', text: 'Angka ' + t + ' ' + n + '?', win: numWord(r),
+          q = { ask: 'Bilangan ' + t + ' ' + numWord(n) + '?', text: 'Bilangan ' + t + ' ' + n + '?', win: numWord(r),
             prompt: '<div class="nl q">' + (t === 'sesudah' ? '<span class="nl-c me">' + n + '</span><span class="nl-c qm">?</span>' : '<span class="nl-c qm">?</span><span class="nl-c me">' + n + '</span>') + '</div>',
             choices: shuffle(o).map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r }; }) };
         } else if (t === 'hilang') {
           var s = rnd(1, 16), gap = rnd(1, 2), r2 = s + gap, o2 = [r2];
           shuffle([r2 - 1, r2 + 1, r2 + 2, r2 - 2]).forEach(function (v) { if (v >= 1 && v <= 20 && o2.indexOf(v) < 0 && o2.length < 3) o2.push(v); });
-          q = { ask: 'Angka berapa yang hilang?', win: numWord(r2),
+          q = { ask: 'Bilangan berapa yang hilang?', win: numWord(r2),
             prompt: '<div class="nl q">' + [s, s + 1, s + 2, s + 3].map(function (v) { return v === r2 ? '<span class="nl-c qm">?</span>' : '<span class="nl-c">' + v + '</span>'; }).join('') + '</div>',
             choices: shuffle(o2).map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r2 }; }) };
         } else {
           var a = rnd(1, 20), b = a; while (Math.abs(b - a) < 2) b = rnd(1, 20);
           var big = Math.max(a, b), small = Math.min(a, b), r3 = t === 'besar' ? big : small;
-          q = { ask: 'Mana angka yang lebih ' + t + '?', win: numWord(r3), choices: [a, b].map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r3 }; }) };
+          q = { ask: 'Mana bilangan yang lebih ' + t + '?', win: numWord(r3), choices: [a, b].map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r3 }; }) };
         }
         out.push(q);
       });
@@ -462,7 +469,7 @@
       return shuffle(T3.posisi).slice(0, 5).map(function (p) {
         var o = [p];
         shuffle(T3.posisi.filter(function (y) { return y.grup === p.grup && y !== p; })).concat(shuffle(T3.posisi)).forEach(function (y) { if (o.indexOf(y) < 0 && o.length < 3) o.push(y); });
-        return { ask: 'Mana yang ' + p.kalimat.toLowerCase() + '?', text: 'Mana yang ' + p.kalimat.toLowerCase() + '?', win: p.kalimat,
+        return { ask: 'Mana gambar ' + p.kalimat.toLowerCase() + '?', text: 'Mana gambar ' + p.kalimat.toLowerCase() + '?', win: p.kalimat,
           choices: shuffle(o).map(function (y) { return { html: scene(y.id), label: y.kalimat, ok: y === p }; }) };
       });
     }

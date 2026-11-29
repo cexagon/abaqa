@@ -9,10 +9,10 @@ window.TK3 = {
     {"h": "a", "g": ["M66 51 A17.5 17.5 0 1 0 66 74", "M67 45 L67 80"]},
     {"h": "b", "g": ["M33 12 L33 80", "M33 62.5 A17.5 17.5 0 1 1 68 62.5 A17.5 17.5 0 1 1 33 62.5"]},
     {"h": "c", "g": ["M66 51 A17.5 17.5 0 1 0 66 74"]},
-    {"h": "d", "g": ["M67 62.5 A17.5 17.5 0 1 0 32 62.5 A17.5 17.5 0 1 0 67 62.5", "M67 12 L67 80"]},
+    {"h": "d", "g": ["M66 51 A17.5 17.5 0 1 0 66 74", "M67 12 L67 80"]},
     {"h": "e", "g": ["M33 62 L67 62 A17.5 17.5 0 1 0 63 74"]},
     {"h": "f", "g": ["M64 17 C56 10 42 12 42 26 L42 80", "M30 45 L58 45"]},
-    {"h": "g", "g": ["M67 62.5 A17.5 17.5 0 1 0 32 62.5 A17.5 17.5 0 1 0 67 62.5", "M67 45 L67 96 C67 108 50 110 36 102"]},
+    {"h": "g", "g": ["M66 51 A17.5 17.5 0 1 0 66 74", "M67 45 L67 96 C67 108 50 110 36 102"]},
     {"h": "h", "g": ["M34 12 L34 80", "M34 58 C38 48 46 45 52 45 C62 45 66 52 66 60 L66 80"]},
     {"h": "i", "g": ["M50 45 L50 80", "M50 27 L50 32"]},
     {"h": "j", "g": ["M55 45 L55 96 C55 106 44 109 35 102", "M55 27 L55 32"]},
@@ -22,7 +22,7 @@ window.TK3 = {
     {"h": "n", "g": ["M34 45 L34 80", "M34 58 C38 48 46 45 52 45 C62 45 66 52 66 60 L66 80"]},
     {"h": "o", "g": ["M50 45 A17.5 17.5 0 1 0 50 80 A17.5 17.5 0 1 0 50 45"]},
     {"h": "p", "g": ["M33 45 L33 108", "M33 62.5 A17.5 17.5 0 1 1 68 62.5 A17.5 17.5 0 1 1 33 62.5"]},
-    {"h": "q", "g": ["M67 62.5 A17.5 17.5 0 1 0 32 62.5 A17.5 17.5 0 1 0 67 62.5", "M67 45 L67 108"]},
+    {"h": "q", "g": ["M66 51 A17.5 17.5 0 1 0 66 74", "M67 45 L67 108"]},
     {"h": "r", "g": ["M38 45 L38 80", "M38 60 C41 50 50 45 62 47"]},
     {"h": "s", "g": ["M64 50 C60 45 54 44 49 44 C40 44 35 49 36 55 C37 61 45 62 51 63 C59 64 65 67 65 73 C65 79 58 81 50 81 C43 81 37 79 34 75"]},
     {"h": "t", "g": ["M46 22 L46 74 C46 79 50 81 56 81 C59 81 62 80 64 78", "M33 45 L60 45"]},
@@ -58,22 +58,22 @@ window.TK3 = {
     {"kata": "palu", "gambar": "aset/hammer.svg"}
   ],
   kalimat: [
-    {"k": "ini bola", "b": 0, "n": 1},
-    {"k": "ini buku", "b": 1, "n": 1},
-    {"k": "itu sapi", "b": 4, "n": 1},
-    {"k": "itu kuda", "b": 5, "n": 1},
-    {"k": "ada dua topi", "b": 2, "n": 2},
-    {"k": "ada tiga roti", "b": 3, "n": 3},
-    {"k": "ada dua kado", "b": 6, "n": 2},
-    {"k": "ada satu dadu", "b": 7, "n": 1},
-    {"k": "ada tiga pita", "b": 8, "n": 3},
-    {"k": "ada dua palu", "b": 9, "n": 2}
+    {"k": "Ini bola.", "b": 0, "n": 1},
+    {"k": "Ini buku.", "b": 1, "n": 1},
+    {"k": "Itu sapi.", "b": 4, "n": 1},
+    {"k": "Itu kuda.", "b": 5, "n": 1},
+    {"k": "Ada dua topi.", "b": 2, "n": 2},
+    {"k": "Ada tiga roti.", "b": 3, "n": 3},
+    {"k": "Ada dua kado.", "b": 6, "n": 2},
+    {"k": "Ada satu dadu.", "b": 7, "n": 1},
+    {"k": "Ada tiga pita.", "b": 8, "n": 3},
+    {"k": "Ada dua palu.", "b": 9, "n": 2}
   ],
 
   /* perasaan: nama, wajah, contoh kejadian, dan apa yang bisa dilakukan. "kunci" sama = tidak muncul bersama di kuis */
   rasa: [
     {"nama": "senang", "gambar": "aset/grinning-face-with-big-eyes.svg", "kunci": "senang",
-     "cerita": ["Ayah mengajak Dodi bermain bola.", "Sari mendapat hadiah ulang tahun.", "Teman mengajak Rani bermain bersama."],
+     "cerita": ["Ayah mengajak Dodi bermain bola.", "Sari mendapat hadiah dari Nenek.", "Teman mengajak Rani bermain bersama."],
      "lakukan": "Bagikan senangmu. Ajak teman bermain bersama."},
     {"nama": "sedih", "gambar": "aset/crying-face.svg", "kunci": "sedih",
      "cerita": ["Mainan Rina rusak.", "Kucing Budi hilang dan belum pulang.", "Ani tidak diajak bermain."],
@@ -83,7 +83,7 @@ window.TK3 = {
      "lakukan": "Tarik napas pelan, hitung sampai lima. Bilang dengan kata-kata, jangan memukul."},
     {"nama": "takut", "gambar": "aset/fearful-face.svg", "kunci": "takut",
      "cerita": ["Lampu tiba-tiba mati. Gelap sekali.", "Petir menyambar keras sekali.", "Budi tersesat dan tidak melihat Ibu."],
-     "lakukan": "Cari orang dewasa yang kamu kenal. Pegang tangannya dan bilang kamu takut."},
+     "lakukan": "Cari orang dewasa yang kamu kenal. Kalau tersesat, tetap di tempat dan minta tolong satpam atau petugas. Bilang kamu takut."},
     {"nama": "kaget", "gambar": "aset/astonished-face.svg", "kunci": "takut",
      "cerita": ["Balon tiba-tiba meletus. Dor!", "Pintu tertutup keras sekali. Brak!"],
      "lakukan": "Diam sebentar, tarik napas, lalu lihat apa yang terjadi."}
@@ -99,17 +99,17 @@ window.TK3 = {
      "cerita": ["Kamu tidak sengaja menginjak kaki teman.", "Kamu menumpahkan minum teman."]},
     {"kata": "Permisi", "gambar": "aset/person-walking.svg", "kapan": "saat mau lewat atau menyela",
      "cerita": ["Kamu mau lewat di depan Bu Guru yang sedang berbicara.", "Kamu mau lewat di antara dua teman yang mengobrol."]},
-    {"kata": "Assalamu'alaikum", "ucap": "Assalamualaikum", "gambar": "aset/waving-hand.svg", "kapan": "saat datang dan bertemu",
+    {"kata": "Assalamu'alaikum", "pendek": "Salam", "ucap": "Assalamualaikum", "gambar": "aset/waving-hand.svg", "kapan": "saat datang dan bertemu",
      "cerita": ["Kamu masuk ke kelas pagi hari.", "Kamu sampai di rumah sepulang sekolah."]},
-    {"kata": "Sama-sama", "gambar": "aset/handshake.svg", "kapan": "saat ada yang berterima kasih kepadamu",
+    {"kata": "Sama-sama", "gambar": "aset/smiling-face-with-smiling-eyes.svg", "kapan": "saat ada yang berterima kasih kepadamu",
      "cerita": ["Teman bilang terima kasih karena kamu membantunya."]}
   ],
 
   /* urutan kegiatan sehari-hari: langkah sesuai urutan yang benar */
   urut: [
     {"nama": "Cuci tangan", "gambar": "aset/soap.svg", "langkah": [
-      {"t": "Basahi tangan", "g": "aset/potable-water.svg"}, {"t": "Pakai sabun", "g": "aset/soap.svg"},
-      {"t": "Gosok sela jari", "g": "aset/clapping-hands.svg"}, {"t": "Bilas sampai bersih", "g": "aset/droplet.svg"}]},
+      {"t": "Basahi dengan air mengalir", "g": "aset/potable-water.svg"}, {"t": "Pakai sabun", "g": "aset/soap.svg"},
+      {"t": "Gosok semua bagian tangan", "g": "aset/clapping-hands.svg"}, {"t": "Bilas sampai bersih", "g": "aset/droplet.svg"}]},
     {"nama": "Pagi sebelum sekolah", "gambar": "aset/school.svg", "langkah": [
       {"t": "Bangun tidur", "g": "aset/alarm-clock.svg"}, {"t": "Mandi", "g": "aset/shower.svg"},
       {"t": "Sarapan", "g": "aset/cooked-rice.svg"}, {"t": "Berangkat sekolah", "g": "aset/school.svg"}]},
@@ -120,7 +120,7 @@ window.TK3 = {
       {"t": "Cuci tangan", "g": "aset/soap.svg"}, {"t": "Berdoa", "g": "aset/palms-up-together.svg"},
       {"t": "Makan tangan kanan", "g": "aset/fork-and-knife-with-plate.svg"}]},
     {"nama": "Pulang sekolah", "gambar": "aset/backpack.svg", "langkah": [
-      {"t": "Ucapkan salam", "g": "aset/waving-hand.svg"}, {"t": "Lepas dan rapikan sepatu", "g": "aset/running-shoe.svg"},
+      {"t": "Lepas dan rapikan sepatu", "g": "aset/running-shoe.svg"}, {"t": "Masuk sambil ucapkan salam", "g": "aset/waving-hand.svg"},
       {"t": "Ganti baju", "g": "aset/t-shirt.svg"}, {"t": "Istirahat", "g": "aset/bed.svg"}]},
     {"nama": "Sebelum tidur", "gambar": "aset/bed.svg", "langkah": [
       {"t": "Gosok gigi", "g": "aset/toothbrush.svg"}, {"t": "Berdoa", "g": "aset/palms-up-together.svg"},

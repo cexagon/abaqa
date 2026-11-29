@@ -40,7 +40,7 @@
 
   /* ---------- simpan ---------- */
   var S = { stars: 0, opened: {}, tahap: 1 };
-  try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === 'object') { S.stars = +raw.stars || 0; S.opened = raw.opened || {}; S.tahap = raw.tahap === 2 ? 2 : 1; } } catch (e) {}
+  try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && typeof raw === 'object') { S.stars = +raw.stars || 0; S.opened = raw.opened || {}; S.tahap = raw.tahap === 2 || raw.tahap === 3 ? raw.tahap : 1; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function seen(sec, id) { return !!(S.opened[sec] && S.opened[sec][id]); }
   function markSeen(sec, id) { (S.opened[sec] = S.opened[sec] || {})[id] = 1; save(); }
@@ -268,7 +268,206 @@
     ask: function (x) { return 'Mana ' + (x.ucap || x.baca) + '?'; }, text: function (x) { return 'Mana ' + x.baca + '?'; },
     stage: function (x) { return '<div class="st-glyph arab" lang="ar" dir="rtl" data-ah="' + esc(x.h) + '"' + arabStyle(x.h) + '>' + esc(x.h) + '</div><div class="st-word">' + esc(x.baca) + '</div>'; }
   };
-  var ORDERS = { 1: ['huruf', 'angka', 'hijaiah', 'warna', 'bentuk'], 2: ['suku', 'kata', 'awal', 'belas', 'hitung', 'pola', 'harakat'] };
+
+  /* ---------- Tahap 3: Siap SD ---------- */
+  var T3 = window.TK3 || {};
+  var KB = T3.benda || [];
+  function capw(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function imgs(src, n, cls) { var h = ''; for (var i = 0; i < n; i++) h += img(src); return '<span class="gi n' + n + (cls ? ' ' + cls : '') + '">' + h + '</span>'; }
+  var SATU = { 1: 'satu', 2: 'dua', 3: 'tiga' };
+
+  /* menebalkan: garis bantu seperti buku tulis SD, goresan bergaris titik, titik mulai bernomor */
+  function traceSVG(x, mini) {
+    var lines = mini ? '' : '<line x1="4" x2="96" y1="12" y2="12" class="gl"/><line x1="4" x2="96" y1="45" y2="45" class="gl mid"/><line x1="4" x2="96" y1="80" y2="80" class="gl base"/><line x1="4" x2="96" y1="108" y2="108" class="gl"/>';
+    var guide = x.g.map(function (d) { return '<path d="' + d + '" class="tg"/>'; }).join('');
+    if (mini) return '<svg class="tr-mini" viewBox="0 5 100 108" aria-hidden="true"><g class="tr-g">' + guide + '</g></svg>';
+    var dots = x.g.map(function (d, i) { var m = /^M\s*([-\d.]+)[ ,]+([-\d.]+)/.exec(d); return '<g class="sd" data-s="' + i + '"><circle cx="' + m[1] + '" cy="' + m[2] + '" r="4.6"/><text x="' + m[1] + '" y="' + (+m[2] + 2.2) + '">' + (i + 1) + '</text></g>'; }).join('');
+    return '<div class="trace"><svg class="tr-svg" viewBox="0 0 100 115" role="img" aria-label="Tebalkan ' + esc(x.h) + '">' + lines +
+      '<g class="tr-g">' + guide + '</g><g class="tr-d">' + x.g.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '</g><g class="tr-ink"></g>' + dots + '</svg>' +
+      '<button class="tr-clear" type="button"><svg aria-hidden="true"><use href="#i-replay"/></svg>Ulangi</button></div>';
+  }
+  function hurufNama(h) { return /\d/.test(h) ? 'angka ' + numWord(+h) : 'huruf ' + hurufUcap(h.toUpperCase()); }
+  function traceInit(x) {
+    var svg = body.querySelector('.tr-svg'); if (!svg) return;
+    var ink = svg.querySelector('.tr-ink'), paths = svg.querySelectorAll('.tr-d path'), wrap = body.querySelector('.trace');
+    /* titik contoh tiap 2.5 satuan di sepanjang goresan */
+    var S = [].map.call(paths, function (p) { var L = p.getTotalLength(), n = Math.max(3, Math.round(L / 2.5)), a = []; for (var i = 0; i <= n; i++) { var q = p.getPointAtLength(L * i / n); a.push({ x: q.x, y: q.y, hit: false }); } return a; });
+    var drawing = null, pts = 0, far = 0, done = false;
+    function pos(e) { var m = svg.getScreenCTM(); if (!m) return null; var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); }
+    function mark(p) {
+      var near = 99;
+      S.forEach(function (st) { st.forEach(function (s) { var d = Math.hypot(s.x - p.x, s.y - p.y); if (d < near) near = d; if (d < 7.5) s.hit = true; }); });
+      pts++; if (near > 13) far++;
+      /* titik mulai goresan berikutnya yang belum selesai berkedip */
+      var next = -1; S.some(function (st, i) { if (cover(st) < .85) { next = i; return true; } return false; });
+      svg.querySelectorAll('.sd').forEach(function (g, i) { g.classList.toggle('next', i === next); g.classList.toggle('ok', cover(S[i]) >= .85); });
+    }
+    function cover(st) { var h = 0; st.forEach(function (s) { if (s.hit) h++; }); return h / st.length; }
+    function reset() { S.forEach(function (st) { st.forEach(function (s) { s.hit = false; }); }); ink.innerHTML = ''; pts = far = 0; done = false; wrap.classList.remove('done'); svg.querySelectorAll('.sd').forEach(function (g, i) { g.classList.remove('ok'); g.classList.toggle('next', i === 0); }); }
+    svg.addEventListener('pointerdown', function (e) {
+      if (done) reset();
+      e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (er) {}
+      var p = pos(e); if (!p) return;
+      drawing = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); drawing.setAttribute('points', p.x.toFixed(1) + ',' + p.y.toFixed(1)); ink.appendChild(drawing); mark(p);
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drawing) return; var p = pos(e); if (!p) return;
+      drawing.setAttribute('points', drawing.getAttribute('points') + ' ' + p.x.toFixed(1) + ',' + p.y.toFixed(1)); mark(p);
+    });
+    function up() {
+      if (!drawing) return; drawing = null;
+      if (pts > 30 && far / pts > .35) { say(['Pelan-pelan, ikuti garisnya, ya']); setTimeout(reset, 700); return; }
+      if (S.every(function (st) { return cover(st) >= .85; })) {
+        done = true; wrap.classList.add('done'); S.stars++; save(); drawStars(); burst(svg);
+        say([PRAISE[Math.floor(Math.random() * PRAISE.length)], 250, 'Itu ' + hurufNama(x.h) + '.']);
+      }
+    }
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('lostpointercapture', up);
+    body.querySelector('.tr-clear').addEventListener('click', function (e) { e.stopPropagation(); reset(); say(['Ayo coba lagi']); });
+    reset();
+  }
+
+  /* posisi: adegan kucing dengan meja, keranjang, atau kotak */
+  function scene(id) {
+    var cat = function (x, y) { return '<image href="aset/cat.svg" x="' + x + '" y="' + y + '" width="64" height="64"/>'; };
+    var meja = '<rect x="85" y="104" width="130" height="12" rx="3" fill="#B7773F"/><rect x="97" y="116" width="10" height="74" rx="2" fill="#9A6131"/><rect x="193" y="116" width="10" height="74" rx="2" fill="#9A6131"/>';
+    var h = '<line x1="6" x2="294" y1="191" y2="191" stroke="#D8C9B0" stroke-width="3" stroke-linecap="round"/>';
+    if (id === 'atas') h += meja + cat(118, 42);
+    else if (id === 'bawah') h += meja + cat(118, 125);
+    else if (id === 'kiri') h += meja + cat(12, 126);
+    else if (id === 'kanan') h += meja + cat(224, 126);
+    else if (id === 'dalam') h += '<image href="aset/cat-face.svg" x="118" y="66" width="64" height="64"/><image href="aset/basket.svg" x="96" y="88" width="108" height="108"/>';
+    else h += '<image href="aset/package.svg" x="26" y="112" width="80" height="80"/><image href="aset/package.svg" x="194" y="112" width="80" height="80"/>' + cat(118, 126);
+    return '<svg class="scene" viewBox="0 0 300 200" aria-hidden="true">' + h + '</svg>';
+  }
+
+  SEC.tulis = {
+    name: 'Tulis Huruf', say: 'Tulis huruf dan angka', list: T3.tulis || [], tint: '#E2E6FA', hue: '#3949AB', deep: '#283593', idle: 'huruf', tahap: 3, noQuiz: true, big: true,
+    id: function (x) { return x.h; }, glyph: function (x) { return esc(x.h); }, label: function (x) { return 'Tebalkan ' + hurufNama(x.h); },
+    speak: function (x) { return [cap(hurufNama(x.h)) + '.', 300, 'Mulai dari titik nomor satu, ikuti garisnya.']; },
+    stage: function (x) { return traceSVG(x); }, after: traceInit
+  };
+  function kalHTML(c) { return '<span class="kal">' + c.k.split(' ').map(function (w) { return '<button class="kw" type="button" data-say="' + w + '">' + esc(w) + '</button>'; }).join(' ') + '</span>'; }
+  SEC.kalimat = {
+    name: 'Baca Kalimat', say: 'Baca kalimat', list: T3.kalimat || [], tint: '#D4EFF1', hue: '#00838F', deep: '#005E66', idle: 'kalimat', tahap: 3, wide: true, qname: 'Main',
+    id: function (c) { return c.k; }, glyph: function (c) { return esc(c.k); }, tile: function (c) { return '<span class="tk">' + esc(c.k) + '</span>'; }, label: function (c) { return c.k; },
+    speak: function (c) { var w = c.k.split(' '), o = []; w.forEach(function (x, i) { if (i) o.push(250); o.push(x); }); o.push(450, cap(c.k) + '.'); return o; },
+    stage: function (c) { return '<div class="st-main">' + imgs(KB[c.b].gambar, c.n, 'st-gi') + '</div><div class="st-word kal-big">' + kalHTML(c) + '</div>'; },
+    makeQ: function () {
+      var out = [], seen = {};
+      while (out.length < 5) {
+        var b = rnd(0, KB.length - 1), ada = Math.random() < .6, n = ada ? rnd(1, 3) : 1;
+        var k = ada ? 'ada ' + SATU[n] + ' ' + KB[b].kata : (Math.random() < .5 ? 'ini ' : 'itu ') + KB[b].kata;
+        if (seen[k]) continue; seen[k] = 1;
+        var opts = [{ b: b, n: n }], has = {}; has[b + '-' + n] = 1;
+        function add(o) { var key = o.b + '-' + o.n; if (!has[key] && opts.length < 3) { has[key] = 1; opts.push(o); } }
+        if (ada) add({ b: b, n: n === 1 ? 2 : n - 1 });
+        var ob = b; while (ob === b) ob = rnd(0, KB.length - 1);
+        add({ b: ob, n: n });
+        while (opts.length < 3) add({ b: rnd(0, KB.length - 1), n: ada ? rnd(1, 3) : 1 });
+        out.push({ ask: 'Baca kalimatnya, lalu pilih gambarnya.', text: 'Baca, lalu pilih gambarnya', prompt: '<div class="qp-kal">' + esc(k) + '</div>', win: k,
+          choices: shuffle(opts).map(function (o) { return { html: imgs(KB[o.b].gambar, o.n), label: (o.n > 1 ? SATU[o.n] + ' ' : '') + KB[o.b].kata, ok: o.b === b && o.n === n }; }) });
+      }
+      return out;
+    }
+  };
+  function picCard(src, word) { return img(src, 'pc') + '<small>' + esc(word) + '</small>'; }
+  SEC.rasa = {
+    name: 'Perasaanku', say: 'Perasaanku', list: T3.rasa || [], tint: '#FFE9CC', hue: '#E07000', deep: '#A04F00', idle: 'wajah', tahap: 3, wide: true, qname: 'Main',
+    id: function (r) { return r.nama; }, same: function (r) { return r.kunci; }, glyph: function (r) { return img(r.gambar, 'tp'); }, tile: function (r) { return img(r.gambar, 'tp') + '<small>' + esc(r.nama) + '</small>'; },
+    label: function (r) { return r.nama; },
+    speak: function (r) { return [cap(r.nama) + '.', 350, r.cerita[0], 450, r.lakukan]; },
+    stage: function (r) { return '<div class="st-main">' + img(r.gambar, 'st-pic') + '</div><div class="st-word">' + esc(cap(r.nama)) + '</div><p class="st-note"><b>Contoh:</b> ' + esc(r.cerita[0]) + '<br><b>Yang bisa kamu lakukan:</b> ' + esc(r.lakukan) + '</p>'; },
+    makeQ: function () {
+      var pool = []; (T3.rasa || []).forEach(function (r) { r.cerita.forEach(function (c) { pool.push({ r: r, c: c }); }); });
+      return shuffle(pool).slice(0, 5).map(function (p) {
+        var o = [p.r], keys = {}; keys[p.r.kunci] = 1;
+        shuffle(T3.rasa).forEach(function (r) { if (!keys[r.kunci] && o.length < 3) { keys[r.kunci] = 1; o.push(r); } });
+        return { ask: p.c + ' Bagaimana perasaannya?', text: p.c, win: p.r.nama, choices: shuffle(o).map(function (r) { return { html: picCard(r.gambar, r.nama), label: r.nama, ok: r === p.r }; }) };
+      });
+    }
+  };
+  SEC.santun = {
+    name: 'Kata Santun', say: 'Kata santun', list: T3.santun || [], tint: '#EFE5DD', hue: '#795548', deep: '#4E342E', idle: 'kata', tahap: 3, wide: true, qname: 'Main',
+    id: function (s) { return s.kata; }, glyph: function (s) { return img(s.gambar, 'tp'); }, tile: function (s) { return img(s.gambar, 'tp') + '<small>' + esc(s.kata) + '</small>'; },
+    label: function (s) { return s.kata; },
+    speak: function (s) { return [(s.ucap || s.kata) + '.', 350, 'Kita ucapkan ' + s.kapan + '.', 400, s.cerita[0]]; },
+    stage: function (s) { return '<div class="st-main">' + img(s.gambar, 'st-pic') + '</div><div class="st-word">' + esc(s.kata) + '</div><p class="st-note">Diucapkan ' + esc(s.kapan) + '.<br><b>Contoh:</b> ' + esc(s.cerita[0]) + '</p>'; },
+    makeQ: function () {
+      var pool = []; (T3.santun || []).forEach(function (s) { s.cerita.forEach(function (c) { pool.push({ s: s, c: c }); }); });
+      var used = {}, pick5 = [];
+      shuffle(pool).forEach(function (p) { if (pick5.length < 5 && !used[p.s.kata]) { used[p.s.kata] = 1; pick5.push(p); } });
+      return pick5.map(function (p) {
+        var o = [p.s]; shuffle(T3.santun).forEach(function (s) { if (o.indexOf(s) < 0 && o.length < 3) o.push(s); });
+        return { ask: p.c + ' Kamu bilang apa?', text: p.c, win: p.s.ucap || p.s.kata, choices: shuffle(o).map(function (s) { return { html: picCard(s.gambar, s.kata), label: s.ucap || s.kata, ok: s === p.s }; }) };
+      });
+    }
+  };
+  SEC.urut = {
+    name: 'Urutan Kegiatan', say: 'Urutan kegiatan', list: T3.urut || [], tint: '#ECE4FA', hue: '#5E35B1', deep: '#41237F', idle: 'kegiatan', tahap: 3, wide: true, qname: 'Susun',
+    id: function (u) { return u.nama; }, glyph: function (u) { return img(u.gambar, 'tp'); }, tile: function (u) { return img(u.gambar, 'tp') + '<small>' + esc(u.nama) + '</small>'; },
+    label: function (u) { return u.nama; },
+    speak: function (u) { var o = [u.nama + '.']; u.langkah.forEach(function (l, i) { o.push(300, cap(numWord(i + 1)) + ', ' + l.t.toLowerCase() + '.'); }); return o; },
+    stage: function (u) { return '<ol class="steps n' + u.langkah.length + '">' + u.langkah.map(function (l, i) { return '<li><button type="button" class="step" data-say="' + esc(l.t) + '"><b>' + (i + 1) + '</b>' + img(l.g) + '<small>' + esc(l.t) + '</small></button></li>'; }).join('') + '</ol><div class="st-word sm">' + esc(u.nama) + '</div>'; },
+    makeQ: function () {
+      return shuffle(T3.urut).slice(0, 5).map(function (u) {
+        var seq = u.langkah.map(function (l, i) { return String(i); });
+        return { ask: 'Urutkan. ' + u.nama + '. Mana yang pertama?', text: 'Urutkan: ' + u.nama, seq: seq, win: u.nama, pics: true,
+          prompt: '<div class="slots n' + seq.length + '">' + seq.map(function (s, i) { return '<span class="slot"><i>' + (i + 1) + '</i></span>'; }).join('') + '</div>',
+          choices: shuffle(u.langkah.map(function (l, i) { return { html: picCard(l.g, l.t), label: l.t, v: String(i), say: l.t }; })) };
+      });
+    }
+  };
+  var ANGKA20 = []; for (var a20 = 1; a20 <= 20; a20++) ANGKA20.push({ n: a20 });
+  SEC.bilangan = {
+    name: 'Urutan Bilangan', say: 'Urutan bilangan', list: ANGKA20, tint: '#D8ECFB', hue: '#1565C0', deep: '#0D4A8F', idle: 'angka', tahap: 3, qname: 'Main',
+    id: function (x) { return x.n; }, glyph: function (x) { return x.n; }, label: function (x) { return 'Angka ' + x.n; },
+    speak: function (x) { var o = [cap(numWord(x.n)) + '.']; if (x.n > 1) o.push(300, 'Sebelum ' + numWord(x.n) + ', ' + numWord(x.n - 1) + '.'); if (x.n < 20) o.push(300, 'Sesudah ' + numWord(x.n) + ', ' + numWord(x.n + 1) + '.'); return o; },
+    stage: function (x) {
+      var cell = function (n, lab, cls) { return n < 1 || n > 20 ? '<span class="nl-c empty"></span>' : '<button type="button" class="nl-c' + (cls ? ' ' + cls : '') + '" data-say="' + lab + ' ' + numWord(n) + '"><small>' + lab + '</small>' + n + '</button>'; };
+      return '<div class="nl">' + cell(x.n - 1, 'sebelum') + '<span class="nl-c me">' + x.n + '</span>' + cell(x.n + 1, 'sesudah') + '</div><div class="st-word">' + esc(cap(numWord(x.n))) + '</div>';
+    },
+    makeQ: function () {
+      var types = shuffle(['sesudah', 'sebelum', 'hilang', 'besar', 'kecil']), out = [];
+      types.forEach(function (t) {
+        var q, n;
+        if (t === 'sesudah' || t === 'sebelum') {
+          n = t === 'sesudah' ? rnd(1, 19) : rnd(2, 20); var r = t === 'sesudah' ? n + 1 : n - 1, o = [r];
+          shuffle([r - 2, r - 1, r + 1, r + 2, n]).forEach(function (v) { if (v >= 1 && v <= 20 && o.indexOf(v) < 0 && o.length < 3) o.push(v); });
+          q = { ask: 'Angka ' + t + ' ' + numWord(n) + '?', text: 'Angka ' + t + ' ' + n + '?', win: numWord(r),
+            prompt: '<div class="nl q">' + (t === 'sesudah' ? '<span class="nl-c me">' + n + '</span><span class="nl-c qm">?</span>' : '<span class="nl-c qm">?</span><span class="nl-c me">' + n + '</span>') + '</div>',
+            choices: shuffle(o).map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r }; }) };
+        } else if (t === 'hilang') {
+          var s = rnd(1, 16), gap = rnd(1, 2), r2 = s + gap, o2 = [r2];
+          shuffle([r2 - 1, r2 + 1, r2 + 2, r2 - 2]).forEach(function (v) { if (v >= 1 && v <= 20 && o2.indexOf(v) < 0 && o2.length < 3) o2.push(v); });
+          q = { ask: 'Angka berapa yang hilang?', win: numWord(r2),
+            prompt: '<div class="nl q">' + [s, s + 1, s + 2, s + 3].map(function (v) { return v === r2 ? '<span class="nl-c qm">?</span>' : '<span class="nl-c">' + v + '</span>'; }).join('') + '</div>',
+            choices: shuffle(o2).map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r2 }; }) };
+        } else {
+          var a = rnd(1, 20), b = a; while (Math.abs(b - a) < 2) b = rnd(1, 20);
+          var big = Math.max(a, b), small = Math.min(a, b), r3 = t === 'besar' ? big : small;
+          q = { ask: 'Mana angka yang lebih ' + t + '?', win: numWord(r3), choices: [a, b].map(function (v) { return { html: v, label: 'Angka ' + v, ok: v === r3 }; }) };
+        }
+        out.push(q);
+      });
+      return out;
+    }
+  };
+  SEC.posisi = {
+    name: 'Di Mana?', say: 'Di mana?', list: T3.posisi || [], tint: '#FADCE8', hue: '#AD1457', deep: '#7D0E3F', idle: 'gambar', tahap: 3, wide: true, qname: 'Main',
+    id: function (p) { return p.id; }, glyph: function (p) { return scene(p.id); }, tile: function (p) { return scene(p.id); }, label: function (p) { return p.kalimat; },
+    speak: function (p) { return [p.kalimat + '.']; },
+    stage: function (p) { return '<div class="st-main">' + scene(p.id).replace('class="scene"', 'class="scene big"') + '</div><div class="st-word sm">' + esc(p.kalimat) + '</div>'; },
+    makeQ: function () {
+      return shuffle(T3.posisi).slice(0, 5).map(function (p) {
+        var o = [p];
+        shuffle(T3.posisi.filter(function (y) { return y.grup === p.grup && y !== p; })).concat(shuffle(T3.posisi)).forEach(function (y) { if (o.indexOf(y) < 0 && o.length < 3) o.push(y); });
+        return { ask: 'Mana yang ' + p.kalimat.toLowerCase() + '?', text: 'Mana yang ' + p.kalimat.toLowerCase() + '?', win: p.kalimat,
+          choices: shuffle(o).map(function (y) { return { html: scene(y.id), label: y.kalimat, ok: y === p }; }) };
+      });
+    }
+  };
+  var ORDERS = { 1: ['huruf', 'angka', 'hijaiah', 'warna', 'bentuk'], 2: ['suku', 'kata', 'awal', 'belas', 'hitung', 'pola', 'harakat'], 3: ['tulis', 'kalimat', 'bilangan', 'posisi', 'rasa', 'santun', 'urut'] };
   Object.keys(SEC).forEach(function (k) { SEC[k].tahap = SEC[k].tahap || 1; });
   function tileColor(sec, i) { return COL[i % COL.length]; }
 
@@ -285,11 +484,18 @@
     belas: { c: '#1565C0', art: function () { return '<span class="big">20</span>'; } },
     hitung: { c: '#C2185B', art: function () { return '<span class="big">2+1</span>'; } },
     pola: { c: '#9A6F00', art: function () { return '<span class="pola mini">' + img('aset/red-apple.svg') + img('aset/banana.svg') + img('aset/red-apple.svg') + '<span class="q">?</span></span>'; } },
-    harakat: { c: '#2E7D32', art: function () { return '<span class="arab" lang="ar" dir="rtl">بَ</span>'; } }
+    harakat: { c: '#2E7D32', art: function () { return '<span class="arab" lang="ar" dir="rtl">بَ</span>'; } },
+    tulis: { c: '#3949AB', art: function () { return traceSVG((T3.tulis || [])[0] || { h: 'a', g: [] }, true); } },
+    kalimat: { c: '#00838F', art: function () { return '<span class="mid">ini bola</span>'; } },
+    bilangan: { c: '#1565C0', art: function () { return '<span class="big nrow">7<i>8</i>9</span>'; } },
+    posisi: { c: '#AD1457', art: function () { return scene('atas'); } },
+    rasa: { c: '#E07000', art: function () { return img('aset/grinning-face-with-big-eyes.svg') + img('aset/crying-face.svg'); } },
+    santun: { c: '#795548', art: function () { return img('aset/waving-hand.svg') + '<span class="mid">Salam</span>'; } },
+    urut: { c: '#5E35B1', art: function () { return '<span class="big nrow">1<i>2</i>3</span>'; } }
   };
   function nb(n) { return esc(n).replace(/ (A–Z|1–10|11–20)$/, '\u00a0<span class="nw">$1</span>'); }
   function buildMenu() {
-    var ul = $('#menuCards'), t = S.tahap === 2 ? 2 : 1, list = ORDERS[t];
+    var ul = $('#menuCards'), t = ORDERS[S.tahap] ? S.tahap : 1, list = ORDERS[t];
     ul.className = 'menu n' + list.length;
     ul.innerHTML = list.map(function (k) {
       return '<li><a class="m-card" href="#' + k + '" data-k="' + k + '" style="--mc:' + MENU[k].c + '"><span class="m-art">' + MENU[k].art() + '</span><span class="m-name">' + nb(SEC[k].name) + '</span></a></li>';
@@ -301,7 +507,7 @@
     var a = e.target.closest('.m-card'); if (a) say([SEC[a.dataset.k].say]);
   });
   document.querySelectorAll('.tahap [data-t]').forEach(function (b) {
-    b.addEventListener('click', function () { var t = +b.dataset.t; if (S.tahap !== t) { S.tahap = t; save(); buildMenu(); } say(['Tahap ' + (t === 2 ? 'dua' : 'satu')]); });
+    b.addEventListener('click', function () { var t = +b.dataset.t; if (S.tahap !== t) { S.tahap = t; save(); buildMenu(); } say(['Tahap ' + ['', 'satu', 'dua', 'tiga'][t]]); });
   });
 
   /* ---------- bagian: papan + panggung ---------- */
@@ -391,7 +597,7 @@
   function renderStage() {
     var x = cur.list[sel], k = cur.key, h = '';
     stage.dataset.state = 'on';
-    if (cur.stage) { body.innerHTML = cur.stage(x); return; }
+    if (cur.stage) { body.innerHTML = cur.stage(x); if (cur.after) cur.after(x); return; }
     if (k === 'huruf') {
       h = '<div class="st-main"><div class="st-glyph" aria-hidden="true">' + esc(x.h) + '<small>' + esc(x.h.toLowerCase()) + '</small></div>' +
         '<img class="st-pic" src="' + esc(x.gambar) + '" alt="' + esc(x.kata) + '"></div><div class="st-word">' + wordHL(x.kata) + '</div>';
@@ -432,6 +638,7 @@
   function repeat() { if (sel < 0) { say(['Ketuk satu ' + cur.idle + ', ya']); return; } var x = cur.list[sel]; if (cur.count) { counted = 0; resetItems(); } say(cur.speak(x)); }
   function resetItems() { body.querySelectorAll('.item').forEach(function (b) { b.classList.remove('on'); var m = b.querySelector('b'); if (m) m.remove(); }); }
   body.addEventListener('click', function (e) {
+    if (e.target.closest('.trace')) return;
     var sb = e.target.closest('[data-say]');
     if (sb) { sb.classList.remove('hop'); void sb.offsetWidth; sb.classList.add('hop'); say([sb.dataset.say]); return; }
     var b = e.target.closest('.item');
@@ -484,7 +691,7 @@
     pr.innerHTML = q.prompt || ''; pr.hidden = !q.prompt; $('#quiz').classList.toggle('has-prompt', !!q.prompt);
     chs.dataset.n = q.choices.length;
     chs.innerHTML = q.choices.map(function (c, i) {
-      return '<button class="ch" type="button" data-ok="' + (c.ok ? 1 : 0) + '" data-v="' + esc(c.v == null ? '' : c.v) + '" aria-label="' + esc(c.label) + '" style="--tc:' + COL[(i + Q.i) % COL.length] + '">' + c.html + '</button>';
+      return '<button class="ch" type="button" data-ok="' + (c.ok ? 1 : 0) + '" data-v="' + esc(c.v == null ? '' : c.v) + '"' + (c.say ? ' data-say="' + esc(c.say) + '"' : '') + ' aria-label="' + esc(c.label) + '" style="--tc:' + COL[(i + Q.i) % COL.length] + '">' + c.html + '</button>';
     }).join('');
     if (q.seq) markSeq();
     nextSlot();
@@ -514,7 +721,7 @@
       Q.pos++; Q.wrong = 0; $('#choices').classList.remove('hinting');
       $('#choices').querySelectorAll('.hint').forEach(function (h) { h.classList.remove('hint'); });
       nextSlot();
-      if (Q.pos < Q.q.seq.length) { markSeq(); say([b.dataset.v]); return; }
+      if (Q.pos < Q.q.seq.length) { markSeq(); say([b.dataset.say || b.dataset.v]); return; }
       $('#qPrompt').classList.add('done');
     }
     if (b.dataset.ok === '1') {
@@ -556,6 +763,8 @@
     $('#secTitle').innerHTML = '<span class="t">' + nb(cur.name) + '</span>';
     $('#modeLearn').href = '#' + k; $('#modeQuiz').href = '#' + k + '/cari'; $('#celDone').href = '#' + k;
     $('#modeLearn').setAttribute('aria-current', quiz ? 'false' : 'page'); $('#modeQuiz').setAttribute('aria-current', quiz ? 'page' : 'false');
+    if (cur.noQuiz) quiz = false;
+    $('#modeQuiz').hidden = !!cur.noQuiz; sec.classList.toggle('big', !!cur.big);
     $('#learn').hidden = quiz; $('#quiz').hidden = !quiz;
     if (!quiz) { if (changed || !board.children.length) { buildBoard(); sel = -1; } renderIdle(); sel = -1; board.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', 'false'); }); }
     else startQuiz();

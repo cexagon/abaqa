@@ -497,3 +497,17 @@ dialog .big-go { width: 100%; }
   .has-prompt .ch, .choices[data-n="3"] .ch { overflow: hidden; }
 }
 @media (max-width: 700px) { .choices[data-n="3"] .ch, .choices[data-n="2"] .ch { width: 100%; min-height: 0; height: auto; aspect-ratio: 1; } }
+/* review ronde 1 Tahap 3 */
+#sec[data-sec="kalimat"] .tile[aria-pressed="true"], #sec[data-sec="rasa"] .tile[aria-pressed="true"], #sec[data-sec="santun"] .tile[aria-pressed="true"], #sec[data-sec="urut"] .tile[aria-pressed="true"], #sec[data-sec="posisi"] .tile[aria-pressed="true"] { background: var(--hue); border-color: var(--hue-deep); color: #fff; }
+#sec[data-sec="kalimat"] .tile[aria-pressed="true"] .tk { color: #fff; }
+#sec.wide .tile small { overflow-wrap: anywhere; hyphens: auto; line-height: 1.05; }
+[data-sec="santun"] .tile small { font-size: clamp(11px, 1.5vh, 14px); }
+.m-art .seqart { display: inline-flex; align-items: center; gap: 2px; }
+.m-art .seqart img { width: min(44px, 18cqw); height: auto; }
+.m-art .seqart i { font-style: normal; font-weight: 800; color: var(--mc); font-size: min(26px, 10cqw); }
+/* Tulis: papan lebih tenang supaya panggung menulis yang paling kuat */
+[data-sec="tulis"] .tile { --tc: #8D96BE; color: var(--ink); }
+[data-sec="tulis"] .tile[aria-pressed="true"] { color: #fff; }
+.slots.n3 .slot, .slots.n4 .slot { width: clamp(110px, 15vh, 150px); height: clamp(110px, 15vh, 150px); }
+@media (max-width: 700px) { .slots.n4 .slot { width: 72px; height: 72px; } .slots.n3 .slot { width: 88px; height: 88px; } .ch img.pc { height: 48%; } }
+.ch .scene { width: 96%; }

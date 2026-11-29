@@ -35,11 +35,11 @@ window.TK3 = {
     {"h": "1", "g": ["M40 24 L54 12 L54 80"]},
     {"h": "2", "g": ["M34 28 C36 16 46 12 52 12 C62 12 68 19 68 28 C68 40 52 52 34 80 L68 80"]},
     {"h": "3", "g": ["M35 20 C40 13 47 12 51 12 C60 12 66 18 66 27 C66 37 58 44 48 44 C60 44 68 51 68 61 C68 72 60 80 50 80 C43 80 37 77 33 72"]},
-    {"h": "4", "g": ["M60 80 L60 12 L30 58 L72 58"]},
+    {"h": "4", "g": ["M56 12 L30 58 L72 58", "M60 30 L60 80"]},
     {"h": "5", "g": ["M66 12 L38 12 L35 42 C40 38 46 37 51 37 C61 37 68 45 68 58 C68 71 60 80 50 80 C43 80 37 77 33 72"]},
     {"h": "6", "g": ["M63 16 C58 12 54 12 50 12 C38 12 32 28 32 50 C32 70 40 80 50 80 C61 80 68 72 68 62 C68 51 61 45 51 45 C42 45 34 51 32 58"]},
     {"h": "7", "g": ["M32 12 L68 12 L44 80"]},
-    {"h": "8", "g": ["M50 44 C40 44 35 38 35 28 C35 19 42 12 50 12 C58 12 65 19 65 28 C65 38 60 44 50 44 C39 44 33 52 33 62 C33 73 41 80 50 80 C59 80 67 73 67 62 C67 52 61 44 50 44"]},
+    {"h": "8", "g": ["M63 20 C60 14 55 12 50 12 C42 12 36 18 36 27 C36 36 43 41 50 44 C59 48 67 53 67 62 C67 73 59 80 50 80 C41 80 33 73 33 62 C33 53 41 48 50 44 C57 41 64 36 64 27 C64 24 64 22 63 20"]},
     {"h": "9", "g": ["M67 30 C67 20 60 12 50 12 C40 12 33 19 33 30 C33 41 40 48 50 48 C59 48 65 43 67 34 L67 80"]},
     {"h": "0", "g": ["M50 12 C38 12 32 26 32 46 C32 66 38 80 50 80 C62 80 68 66 68 46 C68 26 62 12 50 12"]}
   ],
@@ -91,7 +91,7 @@ window.TK3 = {
 
   /* kata santun */
   santun: [
-    {"kata": "Tolong", "gambar": "aset/raised-hand.svg", "kapan": "saat minta bantuan",
+    {"kata": "Tolong", "gambar": "aset/folded-hands.svg", "kapan": "saat minta bantuan",
      "cerita": ["Kamu ingin diambilkan buku di rak yang tinggi.", "Tutup botol minummu susah dibuka."]},
     {"kata": "Terima kasih", "gambar": "aset/smiling-face-with-hearts.svg", "kapan": "saat dibantu atau diberi sesuatu",
      "cerita": ["Teman meminjamkan pensilnya kepadamu.", "Bu Guru memberimu buku baru."]},
@@ -108,8 +108,8 @@ window.TK3 = {
   /* urutan kegiatan sehari-hari: langkah sesuai urutan yang benar */
   urut: [
     {"nama": "Cuci tangan", "gambar": "aset/soap.svg", "langkah": [
-      {"t": "Basahi tangan", "g": "aset/droplet.svg"}, {"t": "Pakai sabun", "g": "aset/soap.svg"},
-      {"t": "Gosok sela jari", "g": "aset/raising-hands.svg"}, {"t": "Bilas lalu keringkan", "g": "aset/roll-of-paper.svg"}]},
+      {"t": "Basahi tangan", "g": "aset/potable-water.svg"}, {"t": "Pakai sabun", "g": "aset/soap.svg"},
+      {"t": "Gosok sela jari", "g": "aset/clapping-hands.svg"}, {"t": "Bilas sampai bersih", "g": "aset/droplet.svg"}]},
     {"nama": "Pagi sebelum sekolah", "gambar": "aset/school.svg", "langkah": [
       {"t": "Bangun tidur", "g": "aset/alarm-clock.svg"}, {"t": "Mandi", "g": "aset/shower.svg"},
       {"t": "Sarapan", "g": "aset/cooked-rice.svg"}, {"t": "Berangkat sekolah", "g": "aset/school.svg"}]},
@@ -118,7 +118,7 @@ window.TK3 = {
       {"t": "Berkumur", "g": "aset/potable-water.svg"}]},
     {"nama": "Makan", "gambar": "aset/fork-and-knife-with-plate.svg", "langkah": [
       {"t": "Cuci tangan", "g": "aset/soap.svg"}, {"t": "Berdoa", "g": "aset/palms-up-together.svg"},
-      {"t": "Makan dengan tangan kanan", "g": "aset/fork-and-knife-with-plate.svg"}]},
+      {"t": "Makan tangan kanan", "g": "aset/fork-and-knife-with-plate.svg"}]},
     {"nama": "Pulang sekolah", "gambar": "aset/backpack.svg", "langkah": [
       {"t": "Ucapkan salam", "g": "aset/waving-hand.svg"}, {"t": "Lepas dan rapikan sepatu", "g": "aset/running-shoe.svg"},
       {"t": "Ganti baju", "g": "aset/t-shirt.svg"}, {"t": "Istirahat", "g": "aset/bed.svg"}]},

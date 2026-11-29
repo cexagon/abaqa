@@ -291,19 +291,19 @@
     var svg = body.querySelector('.tr-svg'); if (!svg) return;
     var ink = svg.querySelector('.tr-ink'), paths = svg.querySelectorAll('.tr-d path'), wrap = body.querySelector('.trace');
     /* titik contoh tiap 2.5 satuan di sepanjang goresan */
-    var S = [].map.call(paths, function (p) { var L = p.getTotalLength(), n = Math.max(3, Math.round(L / 2.5)), a = []; for (var i = 0; i <= n; i++) { var q = p.getPointAtLength(L * i / n); a.push({ x: q.x, y: q.y, hit: false }); } return a; });
+    var SP = [].map.call(paths, function (p) { var L = p.getTotalLength(), n = Math.max(3, Math.round(L / 2.5)), a = []; for (var i = 0; i <= n; i++) { var q = p.getPointAtLength(L * i / n); a.push({ x: q.x, y: q.y, hit: false }); } return a; });
     var drawing = null, pts = 0, far = 0, done = false;
     function pos(e) { var m = svg.getScreenCTM(); if (!m) return null; var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); }
     function mark(p) {
       var near = 99;
-      S.forEach(function (st) { st.forEach(function (s) { var d = Math.hypot(s.x - p.x, s.y - p.y); if (d < near) near = d; if (d < 7.5) s.hit = true; }); });
+      SP.forEach(function (st) { st.forEach(function (s) { var d = Math.hypot(s.x - p.x, s.y - p.y); if (d < near) near = d; if (d < 7.5) s.hit = true; }); });
       pts++; if (near > 13) far++;
       /* titik mulai goresan berikutnya yang belum selesai berkedip */
-      var next = -1; S.some(function (st, i) { if (cover(st) < .85) { next = i; return true; } return false; });
-      svg.querySelectorAll('.sd').forEach(function (g, i) { g.classList.toggle('next', i === next); g.classList.toggle('ok', cover(S[i]) >= .85); });
+      var next = -1; SP.some(function (st, i) { if (cover(st) < .85) { next = i; return true; } return false; });
+      svg.querySelectorAll('.sd').forEach(function (g, i) { g.classList.toggle('next', i === next); g.classList.toggle('ok', cover(SP[i]) >= .85); });
     }
     function cover(st) { var h = 0; st.forEach(function (s) { if (s.hit) h++; }); return h / st.length; }
-    function reset() { S.forEach(function (st) { st.forEach(function (s) { s.hit = false; }); }); ink.innerHTML = ''; pts = far = 0; done = false; wrap.classList.remove('done'); svg.querySelectorAll('.sd').forEach(function (g, i) { g.classList.remove('ok'); g.classList.toggle('next', i === 0); }); }
+    function reset() { SP.forEach(function (st) { st.forEach(function (s) { s.hit = false; }); }); ink.innerHTML = ''; pts = far = 0; done = false; wrap.classList.remove('done'); svg.querySelectorAll('.sd').forEach(function (g, i) { g.classList.remove('ok'); g.classList.toggle('next', i === 0); }); }
     svg.addEventListener('pointerdown', function (e) {
       if (done) reset();
       e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (er) {}
@@ -317,7 +317,7 @@
     function up() {
       if (!drawing) return; drawing = null;
       if (pts > 30 && far / pts > .35) { say(['Pelan-pelan, ikuti garisnya, ya']); setTimeout(reset, 700); return; }
-      if (S.every(function (st) { return cover(st) >= .85; })) {
+      if (SP.every(function (st) { return cover(st) >= .85; })) {
         done = true; wrap.classList.add('done'); S.stars++; save(); drawStars(); burst(svg);
         say([PRAISE[Math.floor(Math.random() * PRAISE.length)], 250, 'Itu ' + hurufNama(x.h) + '.']);
       }
@@ -329,16 +329,16 @@
 
   /* posisi: adegan kucing dengan meja, keranjang, atau kotak */
   function scene(id) {
-    var cat = function (x, y) { return '<image href="aset/cat.svg" x="' + x + '" y="' + y + '" width="64" height="64"/>'; };
-    var meja = '<rect x="85" y="104" width="130" height="12" rx="3" fill="#B7773F"/><rect x="97" y="116" width="10" height="74" rx="2" fill="#9A6131"/><rect x="193" y="116" width="10" height="74" rx="2" fill="#9A6131"/>';
-    var h = '<line x1="6" x2="294" y1="191" y2="191" stroke="#D8C9B0" stroke-width="3" stroke-linecap="round"/>';
-    if (id === 'atas') h += meja + cat(118, 42);
-    else if (id === 'bawah') h += meja + cat(118, 125);
-    else if (id === 'kiri') h += meja + cat(12, 126);
-    else if (id === 'kanan') h += meja + cat(224, 126);
-    else if (id === 'dalam') h += '<image href="aset/cat-face.svg" x="118" y="66" width="64" height="64"/><image href="aset/basket.svg" x="96" y="88" width="108" height="108"/>';
-    else h += '<image href="aset/package.svg" x="26" y="112" width="80" height="80"/><image href="aset/package.svg" x="194" y="112" width="80" height="80"/>' + cat(118, 126);
-    return '<svg class="scene" viewBox="0 0 300 200" aria-hidden="true">' + h + '</svg>';
+    var cat = function (x, y) { return '<image href="aset/cat.svg" x="' + x + '" y="' + y + '" width="84" height="84"/>'; };
+    var meja = '<rect x="90" y="96" width="120" height="13" rx="3" fill="#B7773F"/><rect x="98" y="109" width="10" height="83" rx="2" fill="#9A6131"/><rect x="192" y="109" width="10" height="83" rx="2" fill="#9A6131"/>';
+    var h = '<line x1="4" x2="296" y1="192" y2="192" stroke="#D8C9B0" stroke-width="3" stroke-linecap="round"/>';
+    if (id === 'atas') h += meja + cat(108, 13);
+    else if (id === 'bawah') h += meja + cat(108, 108);
+    else if (id === 'kiri') h += meja + cat(2, 108);
+    else if (id === 'kanan') h += meja + cat(214, 108);
+    else if (id === 'dalam') h += '<image href="aset/cat-face.svg" x="108" y="34" width="84" height="84"/><image href="aset/basket.svg" x="84" y="62" width="132" height="132"/>';
+    else h += '<image href="aset/package.svg" x="8" y="100" width="92" height="92"/><image href="aset/package.svg" x="200" y="100" width="92" height="92"/>' + cat(108, 108);
+    return '<svg class="scene" viewBox="0 6 300 190" aria-hidden="true">' + h + '</svg>';
   }
 
   SEC.tulis = {
@@ -491,7 +491,7 @@
     posisi: { c: '#AD1457', art: function () { return scene('atas'); } },
     rasa: { c: '#E07000', art: function () { return img('aset/grinning-face-with-big-eyes.svg') + img('aset/crying-face.svg'); } },
     santun: { c: '#795548', art: function () { return img('aset/waving-hand.svg') + '<span class="mid">Salam</span>'; } },
-    urut: { c: '#5E35B1', art: function () { return '<span class="big nrow">1<i>2</i>3</span>'; } }
+    urut: { c: '#5E35B1', art: function () { return '<span class="seqart">' + img('aset/alarm-clock.svg') + '<i>›</i>' + img('aset/toothbrush.svg') + '<i>›</i>' + img('aset/school.svg') + '</span>'; } }
   };
   function nb(n) { return esc(n).replace(/ (A–Z|1–10|11–20)$/, '\u00a0<span class="nw">$1</span>'); }
   function buildMenu() {

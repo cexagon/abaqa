@@ -47,11 +47,10 @@
     <div class="vis" id="kVis"></div>
     <div class="kbody">
       <p class="kbab" id="kBab"></p>
-      <ol class="ksteps" id="kSteps"></ol>
-      <p class="kans" id="kAns"></p>
+      <div class="story" id="kStory"></div>
       <div class="kact">
-        <button type="button" class="btn ghost" id="kSay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none"/></svg>Dengar lagi</button>
-        <button type="button" class="btn main" id="kPlay">Latihan bab ini</button>
+        <button type="button" class="btn ghost" id="kSay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none"/></svg>Ulang dari awal</button>
+        <button type="button" class="btn ghost" id="kPlay">Latihan bab ini</button>
       </div>
     </div>
   </div>
@@ -70,8 +69,9 @@
     <div class="work">
       <p class="cgchip" id="cgChip" hidden><svg viewBox="0 0 64 66" aria-hidden="true"><path d="M20 50c-9 0-14-6-14-13 0-6 4-11 10-12 1-9 8-15 17-15 8 0 14 5 16 12 6 1 10 6 10 12 0 9-6 16-15 16H20z"/><circle cx="14" cy="58" r="3"/><circle cx="6" cy="62" r="1.6"/></svg>Mencongak: bayangkan di kepala</p>
       <div class="eq" id="eq"><span class="qn" id="qNum"></span><span class="is">=</span><span class="box empty" id="ansBox"></span></div>
-      <div class="guide" id="guide" hidden></div>
-      <div class="helprow"><button type="button" class="btn help" id="helpBtn">Bantu aku pakai jurus</button><button type="button" class="btn ghost jopen" id="jurusOpen">Lihat jurus</button></div>
+      <div class="picks" id="picks"></div>
+      <div class="story" id="guide" hidden></div>
+      <div class="helprow"><button type="button" class="btn help" id="helpBtn">Bantu aku, lihat caranya</button></div>
       <div class="pad" id="pad">
         <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
         <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
@@ -81,13 +81,6 @@
     </div>
   </div>
   <div class="okpop" id="done" hidden></div>
-  <div class="jurus" id="jurus" hidden>
-    <div class="jcard">
-      <p class="jk">Jurus bab ini</p>
-      <ol class="jlist" id="jurusText"></ol>
-      <button type="button" class="btn main" id="jurusGo">Ayo mulai</button>
-    </div>
-  </div>
 </section>
 
 <!-- HASIL -->
@@ -115,6 +108,7 @@
   <div class="play kplay">
     <div class="work">
       <div class="eq" id="kEq"><span class="qn" id="kqNum"></span><span class="is">=</span><span class="box" id="kBox"></span></div>
+      <div class="picks" id="kPicks"></div>
       <div class="pad" id="kPad">
         <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
         <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
@@ -131,20 +125,24 @@
 <dialog id="ortu">
   <h2>Untuk orang tua</h2>
   <ul>
-    <li><b>Tujuannya:</b> anak hafal kuadrat 1² sampai 100² tanpa menghitung panjang. Kuadrat 1–25 dan puluhan dihafal; sisanya dicari dengan jurus yang hanya memakai tambah, kurang, dan kuadrat yang sudah dikenal.</li>
-    <li><b>Urutan bab:</b> kotak titik 1–10, puluhan, tangga 11–25, ekor 5, dekat 50, dekat 100. Bab berikutnya terbuka bila 60% bab sebelumnya sudah lancar, dan tetap terbuka sesudahnya.</li>
-    <li><b>Untuk kelas 1:</b> di sekolah, kelas 1 baru belajar bilangan sampai 100. Bab 1 cocok untuk kelas 1; bab 2 (hasil sampai 100) pas bila didampingi. Mulai bab 3 hasilnya ratusan sampai ribuan, jadi ini sudah materi pengayaan: temani anak, baca langkahnya bersama, dan pakai tombol "Bantu aku pakai jurus".</li>
+    <li><b>Tujuannya:</b> anak paham kuadrat sebagai kotak penuh (baris × baris), lalu hafal 1² sampai 100². Kuadrat besar dicari dengan cara yang hanya memakai kuadrat yang sudah dikenal, peti 100, dan menempel angka.</li>
+    <li><b>Urutan bab:</b> nampan 1–10, puluhan, tangga 11–25, ekor 5, lalu potong 4 untuk 26–99 (nampan besar dipotong jadi peti, dua lajur, dan pojok kecil). Bab berikutnya terbuka bila 60% bab sebelumnya sudah lancar, dan tetap terbuka sesudahnya.</li>
+    <li><b>Untuk anak 6 tahun ke bawah:</b> setiap kuadrat dijelaskan dengan cerita bergambar: nampan kue (3 baris, tiap baris 3 kue = 9) dan peti berisi 100 kue. Setiap pertanyaan bisa dijawab dengan menghitung benda atau membaca angka di gambar, lalu anak memilih 1 dari 3 jawaban. Bab 1–2 bisa dihitung sendiri. Mulai bab 3 angkanya ratusan sampai ribuan: anak membaca label di gambar, jadi sebaiknya ditemani. Untuk anak yang sudah lancar menulis angka, nyalakan "Jawab dengan mengetik" di bawah.</li>
     <li><b>Cara main yang dianjurkan:</b> 5 sampai 10 menit, beberapa kali seminggu. Tiap sesi paling banyak 4 bilangan baru. Sebuah kotak di peta baru penuh setelah 3 kali dijawab benar tanpa bantuan, paling banyak 2 kali naik per hari, jadi paling cepat dalam dua hari.</li>
-    <li><b>Terinspirasi tahapan GASING (Prof. Yohanes Surya):</b> konkret, abstrak, lalu mencongak. Bilangan baru tampil dengan gambar (titik, jari, tangga, atau kotak) dan langkah jurus; setelah lancar, gambarnya hilang dan anak mencongak. Kuadrat 1–10 memakai cara perkalian yang juga diajarkan GASING: jumlah berulang, gandakan dua kali untuk 4, hitung lompat 5, dan cara jari untuk 6–9. Jurus kuadrat 11–100 (tangga, ekor 5, dekat 50, dekat 100) adalah trik mencongak umum, bukan materi GASING.</li>
+    <li><b>Terinspirasi tahapan GASING (Prof. Yohanes Surya):</b> konkret, abstrak, lalu mencongak. Bilangan baru dikenalkan lewat gambar yang bisa dihitung; setelah lancar, gambarnya hilang dan anak mencongak. Cara kuadrat 11–100 (tangga, ekor 5, potong 4) adalah cara umum memecah kotak, bukan materi GASING.</li>
     <li><b>Kilat 60 detik</b> muncul setelah 8 kuadrat lancar. Tujuannya mengalahkan rekor sendiri, bukan berlomba dengan orang lain.</li>
   </ul>
   <label class="tog"><input type="checkbox" id="allBab"> Buka semua bab</label>
+  <label class="tog"><input type="checkbox" id="ketik"> Jawab dengan mengetik angka (untuk anak yang sudah lancar menulis angka)</label>
   <div class="kact">
     <button type="button" class="link danger" id="resetBtn">Hapus kemajuan</button>
     <form method="dialog"><button class="btn main">Tutup</button></form>
   </div>
 </dialog>
 
+<script src="./ajar/gambar.js"></script>
+<script src="./ajar/b1.js"></script><script src="./ajar/b2.js"></script><script src="./ajar/b3.js"></script><script src="./ajar/b4.js"></script>
+<script src="./ajar/b5.js"></script><script src="./ajar/b6.js"></script><script src="./ajar/b7.js"></script><script src="./ajar/b8.js"></script>
 <script src="./kuadrat.js"></script>
 </body>
 </html>

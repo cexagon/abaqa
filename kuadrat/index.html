@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF3D1">
+<title>Kotak Kuadrat · Abaqa</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./kuadrat.css">
+</head>
+<body>
+
+<!-- PETA 100 -->
+<section id="peta" class="screen">
+  <header class="bar">
+    <a class="btn back" href="../">← Abaqa</a>
+    <h1>Kotak Kuadrat</h1>
+    <span class="chip stars" aria-label="Bintang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg><b>0</b></span>
+  </header>
+  <div class="peta">
+    <div class="mapwrap">
+      <p class="maphead"><b id="count">0</b> dari 100 kotak sudah dikuasai</p>
+      <button type="button" class="btn main lanjut" id="goOn"></button>
+      <div class="grid" id="grid" aria-label="Peta kuadrat 1 sampai 100"></div>
+    </div>
+    <aside class="babside">
+      <h2>Bab</h2>
+      <ol class="babs" id="babList"></ol>
+      <button type="button" class="btn kilat" id="goKilat" hidden><span>Kilat 60 detik</span><small>Rekor <b id="bestKilat">0</b></small></button>
+      <button type="button" class="link" id="ortuBtn">Untuk orang tua</button>
+    </aside>
+  </div>
+</section>
+
+<!-- KARTU JURUS -->
+<section id="kartu" class="screen" hidden>
+  <header class="bar">
+    <button type="button" class="btn back" data-peta>← Peta</button>
+    <h1 id="kTitle"></h1>
+    <span class="chip stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg><b>0</b></span>
+  </header>
+  <div class="kartu">
+    <div class="vis" id="kVis"></div>
+    <div class="kbody">
+      <p class="kbab" id="kBab"></p>
+      <ol class="ksteps" id="kSteps"></ol>
+      <p class="kans" id="kAns"></p>
+      <div class="kact">
+        <button type="button" class="btn ghost" id="kSay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" fill="none"/></svg>Dengar lagi</button>
+        <button type="button" class="btn main" id="kPlay">Latihan bab ini</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN / LATIHAN -->
+<section id="main" class="screen" hidden>
+  <header class="bar">
+    <button type="button" class="btn back" data-peta>← Peta</button>
+    <p class="mbab" id="mBab"></p>
+    <span class="chip stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg><b>0</b></span>
+  </header>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="play">
+    <div class="vis" id="mVis"></div>
+    <div class="work">
+      <p class="cgchip" id="cgChip" hidden><svg viewBox="0 0 64 66" aria-hidden="true"><path d="M20 50c-9 0-14-6-14-13 0-6 4-11 10-12 1-9 8-15 17-15 8 0 14 5 16 12 6 1 10 6 10 12 0 9-6 16-15 16H20z"/><circle cx="14" cy="58" r="3"/><circle cx="6" cy="62" r="1.6"/></svg>Mencongak: bayangkan di kepala</p>
+      <div class="eq" id="eq"><span class="qn" id="qNum"></span><span class="is">=</span><span class="box empty" id="ansBox"></span></div>
+      <div class="guide" id="guide" hidden></div>
+      <div class="helprow"><button type="button" class="btn help" id="helpBtn">Bantu aku pakai jurus</button><button type="button" class="btn ghost jopen" id="jurusOpen">Lihat jurus</button></div>
+      <div class="pad" id="pad">
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="del" class="del" aria-label="Hapus">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">OK</button>
+      </div>
+    </div>
+  </div>
+  <div class="okpop" id="done" hidden></div>
+  <div class="jurus" id="jurus" hidden>
+    <div class="jcard">
+      <p class="jk">Jurus bab ini</p>
+      <ol class="jlist" id="jurusText"></ol>
+      <button type="button" class="btn main" id="jurusGo">Ayo mulai</button>
+    </div>
+  </div>
+</section>
+
+<!-- HASIL -->
+<section id="hasil" class="screen" hidden>
+  <div class="hasil">
+    <p class="hk">Selesai!</p>
+    <p class="hs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.7 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/></svg><b id="rStars">0</b> bintang</p>
+    <p class="hn" id="rNew"></p>
+    <p class="hc" id="rCount"></p>
+    <div class="kact">
+      <button type="button" class="btn ghost" data-peta>Lihat peta</button>
+      <button type="button" class="btn main" id="rAgain">Main lagi</button>
+    </div>
+  </div>
+</section>
+
+<!-- KILAT -->
+<section id="kilat" class="screen" hidden>
+  <header class="bar">
+    <button type="button" class="btn back" data-peta>← Peta</button>
+    <p class="mbab ktime"><b id="kTime">60</b> detik lagi</p>
+    <span class="chip">Benar <b id="kScore">0</b></span>
+  </header>
+  <div class="kbar"><i id="kBar"></i></div>
+  <div class="play kplay">
+    <div class="work">
+      <div class="eq" id="kEq"><span class="qn" id="kqNum"></span><span class="is">=</span><span class="box" id="kBox"></span></div>
+      <div class="pad" id="kPad">
+        <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+        <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+        <button type="button" data-k="del" class="del" aria-label="Hapus">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">OK</button>
+      </div>
+    </div>
+  </div>
+  <div class="jurus" id="kOver" hidden>
+    <div class="jcard"><p class="jk">Waktu habis</p><p id="kOverText"></p><button type="button" class="btn main" id="kDone">Kembali ke peta</button></div>
+  </div>
+</section>
+
+<dialog id="ortu">
+  <h2>Untuk orang tua</h2>
+  <ul>
+    <li><b>Tujuannya:</b> anak hafal kuadrat 1² sampai 100² tanpa menghitung panjang. Kuadrat 1–25 dan puluhan dihafal; sisanya dicari dengan jurus yang hanya memakai tambah, kurang, dan kuadrat yang sudah dikenal.</li>
+    <li><b>Urutan bab:</b> kotak titik 1–10, puluhan, tangga 11–25, ekor 5, dekat 50, dekat 100. Bab berikutnya terbuka bila 60% bab sebelumnya sudah lancar, dan tetap terbuka sesudahnya.</li>
+    <li><b>Untuk kelas 1:</b> di sekolah, kelas 1 baru belajar bilangan sampai 100. Bab 1 cocok untuk kelas 1; bab 2 (hasil sampai 100) pas bila didampingi. Mulai bab 3 hasilnya ratusan sampai ribuan, jadi ini sudah materi pengayaan: temani anak, baca langkahnya bersama, dan pakai tombol "Bantu aku pakai jurus".</li>
+    <li><b>Cara main yang dianjurkan:</b> 5 sampai 10 menit, beberapa kali seminggu. Tiap sesi paling banyak 4 bilangan baru. Sebuah kotak di peta baru penuh setelah 3 kali dijawab benar tanpa bantuan, paling banyak 2 kali naik per hari, jadi paling cepat dalam dua hari.</li>
+    <li><b>Terinspirasi tahapan GASING (Prof. Yohanes Surya):</b> konkret, abstrak, lalu mencongak. Bilangan baru tampil dengan gambar (titik, jari, tangga, atau kotak) dan langkah jurus; setelah lancar, gambarnya hilang dan anak mencongak. Kuadrat 1–10 memakai cara perkalian yang juga diajarkan GASING: jumlah berulang, gandakan dua kali untuk 4, hitung lompat 5, dan cara jari untuk 6–9. Jurus kuadrat 11–100 (tangga, ekor 5, dekat 50, dekat 100) adalah trik mencongak umum, bukan materi GASING.</li>
+    <li><b>Kilat 60 detik</b> muncul setelah 8 kuadrat lancar. Tujuannya mengalahkan rekor sendiri, bukan berlomba dengan orang lain.</li>
+  </ul>
+  <label class="tog"><input type="checkbox" id="allBab"> Buka semua bab</label>
+  <div class="kact">
+    <button type="button" class="link danger" id="resetBtn">Hapus kemajuan</button>
+    <form method="dialog"><button class="btn main">Tutup</button></form>
+  </div>
+</dialog>
+
+<script src="./kuadrat.js"></script>
+</body>
+</html>

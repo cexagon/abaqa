@@ -25,6 +25,16 @@
     }
   } catch (e) {}
 
+  /* Kotak Kuadrat: jumlah kuadrat yang sudah dikuasai (tingkat 3) */
+  try {
+    var kq = document.querySelector('[data-kuadrat]');
+    if (kq) {
+      var KQ = read('abaqa-kuadrat'), m = 0;
+      if (KQ && KQ.m) Object.keys(KQ.m).forEach(function (k) { if (KQ.m[k] && KQ.m[k].l >= 3) m++; });
+      set(kq, m ? 'Sudah <b>' + m + '</b> dari 100 kuadrat lancar' : 'Belum mulai, mulai dari kotak titik');
+    }
+  } catch (e) {}
+
   /* Lab Bu Canni: bila belum ada di server, tandai "segera hadir". Gagal jaringan (offline) dibiarkan. */
   try {
     var lab = document.querySelector('[data-lab]');

@@ -1,12 +1,12 @@
 /* Abaqa: service worker beranda.
    - Shell beranda: disimpan saat install, dilayani dari cache lalu diperbarui di belakang.
-   - tk/, latihan-kelas-1/2 dan lab-bu-canni: jaringan dulu, cache sebagai cadangan offline.
+   - tk/, latihan-kelas-1/2, lab-bu-canni dan kuadrat: jaringan dulu, cache sebagai cadangan offline.
    - kebun-hitung/: tidak disentuh (punya sw sendiri). */
-const CACHE = 'abaqa-home-v4';
-const SHELL = ['./', './index.html', './home/home.css', './home/home.js', './home/kancil.svg', './home/pipo.svg', './manifest.webmanifest',
+const CACHE = 'abaqa-home-v5';
+const SHELL = ['./', './index.html', './home/home.css', './home/home.js', './home/kancil.svg', './home/pipo.svg', './home/kuadrat.svg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
   './latihan-kelas-1/aset/open-book.svg', './latihan-kelas-1/aset/books.svg'];
-const NETWORK_FIRST = ['tk/', 'latihan-kelas-1/', 'latihan-kelas-2/', 'lab-bu-canni/'];
+const NETWORK_FIRST = ['tk/', 'latihan-kelas-1/', 'latihan-kelas-2/', 'lab-bu-canni/', 'kuadrat/'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

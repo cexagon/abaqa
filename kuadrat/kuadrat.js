@@ -1,6 +1,6 @@
 /* Kotak Kuadrat: mencongak kuadrat 1 sampai 100 untuk anak SD awal.
    Urutan bab: kotak titik (1-10), puluhan, tangga (11-25), ekor 5, dekat 50, dekat 100.
-   Setiap kuadrat dikerjakan dengan jurus yang hanya memakai tambah, kurang, dan kuadrat yang sudah dikenal.
+   Setiap kuadrat dijelaskan dengan cerita bergambar (ajar/b*.js): nampan kue dan peti yang bisa dihitung anak.
    Penguasaan: naik satu tingkat tiap jawaban benar tanpa bantuan (paling banyak 2 kali sehari), dikuasai di tingkat 3,
    jadi butuh latihan di dua hari berbeda (latihan berjarak). Sesi pendek, paling banyak 4 bilangan baru. */
 (function () {
@@ -15,86 +15,22 @@
 
   /* ---------- bab ---------- */
   var BAB = [
-    { id: 1, nama: 'Kotak titik 1–5', warna: '#E8742A', nums: range(1, 5),
-      jurus: 'Kuadrat artinya kotak: 3 kuadrat itu 3 baris, tiap baris 3 titik. Jumlahkan barisnya: 3 + 3 + 3 = 9. Untuk 4, gandakan dua kali: 4 + 4 = 8, 8 + 8 = 16.' },
-    { id: 2, nama: 'Kotak titik 6–10', warna: '#D9534F', nums: range(6, 10),
-      jurus: 'Pakai jari! 7 kuadrat: tekuk 2 jari di tiap tangan. Tiap jari tertekuk bernilai 10, jadi 4 jari = 40. Jari tegak 3 dan 3, 3 kali 3 = 9. 40 tambah 9 = 49.' },
-    { id: 3, nama: 'Puluhan', warna: '#2F8F5B', nums: range(20, 100, 10),
-      jurus: '30 kuadrat: 3 kali 3 sama dengan 9, lalu tempel dua nol. Jadi 900.' },
-    { id: 4, nama: 'Tangga 11–25', warna: '#2B7BB9', nums: range(11, 25).filter(function (n) { return n !== 20; }),
-      jurus: 'Naik satu anak tangga: kuadrat sebelumnya, tambah bilangan sebelumnya, tambah bilangan itu sendiri. 13 kuadrat: 144 + 12 = 156, lalu 156 + 13 = 169.' },
-    { id: 5, nama: 'Ekor 5', warna: '#8A4FB0', nums: [35, 45, 55, 65, 75, 85, 95],
-      jurus: 'Bilangan berakhiran 5: ambil angka depannya. 45 kuadrat: angka depannya 4. 4 kuadrat 16, tambah 4 jadi 20. Tempel 25: 2025.' },
-    { id: 6, nama: 'Dekat 50 (26–49)', warna: '#C2185B', nums: range(26, 49).filter(function (n) { return n % 5; }),
-      jurus: 'Lihat jaraknya ke 50. 43 kuadrat: jaraknya 7. 25 kurang 7 = 18, tempel dua nol: 1800. Tambah 7 kuadrat, 49. Jadi 1849.' },
-    { id: 7, nama: 'Dekat 50 (51–74)', warna: '#00897B', nums: range(51, 74).filter(function (n) { return n % 5; }),
-      jurus: 'Lewat 50: 57 kuadrat, jaraknya 7. 25 tambah 7 = 32, tempel dua nol: 3200. Tambah 7 kuadrat, 49. Jadi 3249.' },
-    { id: 8, nama: 'Dekat 100 (76–99)', warna: '#B8501A', nums: range(76, 99).filter(function (n) { return n % 5; }),
-      jurus: 'Lihat jaraknya ke 100. 96 kuadrat: jaraknya 4. 96 kurang 4 = 92, tempel dua nol: 9200. Tambah 4 kuadrat, 16. Jadi 9216.' }
+    { id: 1, nama: 'Nampan 1–5', warna: '#E8742A', nums: range(1, 5) },
+    { id: 2, nama: 'Nampan 6–10', warna: '#D9534F', nums: range(6, 10) },
+    { id: 3, nama: 'Puluhan', warna: '#2F8F5B', nums: range(20, 100, 10) },
+    { id: 4, nama: 'Tangga 11–25', warna: '#2B7BB9', nums: range(11, 25).filter(function (n) { return n !== 20; }) },
+    { id: 5, nama: 'Ekor 5', warna: '#8A4FB0', nums: [35, 45, 55, 65, 75, 85, 95] },
+    { id: 6, nama: 'Potong 4: 26–49', warna: '#C2185B', nums: range(26, 49).filter(function (n) { return n % 5; }) },
+    { id: 7, nama: 'Potong 4: 51–74', warna: '#00897B', nums: range(51, 74).filter(function (n) { return n % 5; }) },
+    { id: 8, nama: 'Potong 4: 76–99', warna: '#B8501A', nums: range(76, 99).filter(function (n) { return n % 5; }) }
   ];
   var BAB_OF = {}; BAB.forEach(function (b) { b.nums.forEach(function (n) { BAB_OF[n] = b; }); });
 
-  /* langkah jurus untuk n. Tiap langkah: teks dengan {} = isian, jawaban a. Langkah terakhir selalu n kuadrat. */
-  function steps(n) {
-    var b = BAB_OF[n].id, sq = n * n, d;
-    /* bab 1-2 mengikuti urutan perkalian GASING (Yohanes Surya): penjumlahan berulang, gandakan dua kali untuk 4,
-       hitung lompat 5, jari untuk 6-9 (tekuk n-5 jari tiap tangan: tertekuk = puluhan, tegak dikalikan), tambah 0 untuk 10 */
-    if (n === 1) return [{ t: '1 baris, 1 titik: {}', a: 1 }];
-    if (n === 2) return [{ t: '2 + 2 = {}', a: 4 }];
-    if (n === 3) return [{ t: '3 + 3 = {}', a: 6 }, { t: '6 + 3 = {}', a: 9 }];
-    if (n === 4) return [{ t: '4 + 4 = {}', a: 8 }, { t: '8 + 8 = {}', a: 16 }];
-    if (n === 5) return [{ t: '5, 10, 15, 20, {}', a: 25 }];
-    if (n === 10) return [{ t: '10, tempel satu nol: {}', a: 100 }];
-    if (b === 2) { var f = n - 5, u = 10 - n; return [
-      { t: 'Tekuk ' + f + ' jari tiap tangan. Jari tertekuk: {}', a: 2 * f },
-      { t: 'Tiap jari tertekuk bernilai 10. ' + 2 * f + ' jari = {}', a: 20 * f },
-      { t: 'Jari tegak ' + u + ' dan ' + u + ': ' + u + ' × ' + u + ' = {}', a: u * u },
-      { t: (20 * f) + ' + ' + (u * u) + ' = {}', a: sq }
-    ]; }
-    if (b === 3) { var k = n / 10; return [
-      { t: k + ' × ' + k + ' = {}', a: k * k },
-      { t: (k * k) + ', tempel dua nol: {}', a: sq }
-    ]; }
-    if (b === 4) { var p = n - 1; return [
-      { t: p + '² = {}', a: p * p },
-      { t: (p * p) + ' + ' + p + ' = {}', a: p * p + p },
-      { t: (p * p + p) + ' + ' + n + ' = {}', a: sq }
-    ]; }
-    if (b === 5) { var a = (n - 5) / 10; return [
-      { t: a + '² = {}', a: a * a },
-      { t: (a * a) + ' + ' + a + ' = {}', a: a * (a + 1) },
-      { t: (a * (a + 1)) + ', tempel 25: {}', a: sq }
-    ]; }
-    /* 26-29 lebih mudah naik tangga dari 25² daripada lewat 50 */
-    if (b === 6 && n < 30) { var t2 = n - 1; return [
-      { t: t2 + '² = {}', a: t2 * t2 },
-      { t: fmt(t2 * t2) + ' + ' + t2 + ' = {}', a: t2 * t2 + t2 },
-      { t: fmt(t2 * t2 + t2) + ' + ' + n + ' = {}', a: sq }
-    ]; }
-    if (b === 6 || b === 7) {
-      d = Math.abs(n - 50); var r = b === 6 ? 25 - d : 25 + d;
-      return [
-        { t: (b === 6 ? '50 − ' + n : n + ' − 50') + ' = {}', a: d },
-        { t: '25 ' + (b === 6 ? '−' : '+') + ' ' + d + ' = {}', a: r },
-        { t: r + ', tempel dua nol: {}', a: r * 100 },
-        { t: d + '² = {}', a: d * d },
-        { t: fmt(r * 100) + ' + ' + (d * d) + ' = {}', a: sq }
-      ];
-    }
-    d = 100 - n; var q = n - d;
-    return [
-      { t: '100 − ' + n + ' = {}', a: d },
-      { t: n + ' − ' + d + ' = {}', a: q },
-      { t: q + ', tempel dua nol: {}', a: q * 100 },
-      { t: d + '² = {}', a: d * d },
-      { t: fmt(q * 100) + ' + ' + (d * d) + ' = {}', a: sq }
-    ];
-  }
   function sayText(t) { return t.replace(/²/g, ' kuadrat').replace(/×/g, ' kali ').replace(/−/g, ' kurang ').replace(/\+/g, ' tambah ').replace(/=/g, ' sama dengan ').replace(/(\d)\.(\d{3})/g, '$1$2'); }
 
   /* ---------- simpanan ---------- */
   var S = { m: {}, stars: 0, best: 0, all: false, open: {} };
-  try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw) { S.m = raw.m || {}; S.stars = +raw.stars || 0; S.best = +raw.best || 0; S.all = !!raw.all; S.open = raw.open || {}; } } catch (e) {}
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw) { S.m = raw.m || {}; S.stars = +raw.stars || 0; S.best = +raw.best || 0; S.all = !!raw.all; S.ketik = !!raw.ketik; S.open = raw.open || {}; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function lvl(n) { return S.m[n] ? S.m[n].l : 0; }
@@ -188,7 +124,6 @@
     if (n >= 6 && n <= 9 && helped) return hands(n, b.warna);
     if (n <= 10) return dots(n, false, b.warna);
     if (b.id === 4) return stairs(n, b.warna);
-    if (b.id >= 6 && !(b.id === 6 && n < 30)) return numline(n, b.warna, showD);
     return areaBox(n, b.warna);
   }
 
@@ -210,9 +145,9 @@
     }
     g.innerHTML = h;
     $('#babList').innerHTML = BAB.map(function (b) {
-      var open = babOpen(b), got = b.nums.filter(mastered).length, pct = Math.round(babDone(b) * 100);
+      var open = babOpen(b), got = b.nums.filter(function (n) { return lvl(n) >= 2; }).length, pct = Math.round(babDone(b) * 100);
       return '<li><button type="button" class="bab' + (open ? '' : ' locked') + (b === cb ? ' now' : '') + '" data-bab="' + b.id + '" style="--c:' + b.warna + '">' +
-        '<span class="bn">' + b.id + '</span><span class="bt"><b>' + esc(b.nama) + '</b><small>' + (open ? got + ' dari ' + b.nums.length + ' dikuasai' : 'Terbuka setelah bab ' + (b.id - 1) + ' lancar') + '</small>' +
+        '<span class="bn">' + b.id + '</span><span class="bt"><b>' + esc(b.nama) + '</b><small>' + (open ? got + ' dari ' + b.nums.length + ' lancar' : 'Terbuka setelah bab ' + (b.id - 1) + ' lancar') + '</small>' +
         '<span class="pbar"><i style="width:' + pct + '%"></i></span></span>' + (open ? '<span class="pl" aria-hidden="true">▶</span>' : '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>') + '</button></li>';
     }).join('');
     var go = $('#goOn'); go.style.setProperty('--c', cb.warna); go.dataset.bab = cb.id;
@@ -237,23 +172,83 @@
     startBab(b);
   });
 
-  /* ---------- kartu jurus ---------- */
-  var kartuN = 0;
-  function openKartu(n) {
-    kartuN = n; var b = BAB_OF[n], st = steps(n);
-    $('#kTitle').innerHTML = n + '<sup>2</sup>';
-    $('#kBab').textContent = nobreak('Bab ' + b.id + ': ' + b.nama);
-    $('#kartu').style.setProperty('--c', b.warna);
-    $('#kVis').innerHTML = visual(n, true, true);
-    $('#kSteps').innerHTML = st.map(function (s, i) { return '<li style="--d:' + (i * 0.35) + 's">' + esc(s.t).replace('{}', '<b>' + fmt(s.a) + '</b>') + '</li>'; }).join('');
-    $('#kAns').textContent = n + '² = ' + fmt(n * n);
-    show('kartu');
-    var p = [n + ' kuadrat.', 300];
-    st.forEach(function (s) { p.push(sayText(s.t.replace('{}', s.a)) + '.', 250); });
+  /* ---------- cerita bergambar (ajar/b*.js): lihat, isi, hitung, tulis ---------- */
+  function strip(t) { return String(t || '').replace(/<[^>]+>/g, ''); }
+  function frames(n) {
+    var b = BAB_OF[n], A = window.AJAR && window.AJAR[b.id];
+    var F = A ? A.cerita(n, b.warna) : null;
+    if (!F || !F.length) F = [{ say: 'Jadi ' + n + '² = ' + fmt(n * n) + '!', sub: '', pic: visual(n, false), ask: { a: n * n } }];
+    return F;
+  }
+  /* tiga pilihan: jawaban dan dua pengecoh yang masuk akal (beda sedikit, atau tertukar urutan) */
+  function options(a, given) {
+    if (given && given.length === 3) return shuffle(given);
+    var c = [], step = a < 20 ? [1, 2, 3] : a < 100 ? [1, 2, 10, 5] : a < 1000 ? [10, 100, 1, 20] : [100, 10, 1000, 200];
+    step.forEach(function (s) { c.push(a + s, a - s); });
+    var pool = shuffle(c.filter(function (x, i) { return x > 0 && x !== a && c.indexOf(x) === i; }));
+    return shuffle([a, pool[0], pool[1]]);
+  }
+  function pickButtons(opts) { return '<div class="picks">' + opts.map(function (v) { return '<button type="button" class="pick" data-v="' + v + '">' + fmt(v) + '</button>'; }).join('') + '</div>'; }
+
+  var P = null; /* pemutar cerita: { n, F, i, where: 'main'|'kartu', reveal, end } */
+  function startStory(n, where, opt) {
+    opt = opt || {};
+    P = { n: n, F: frames(n), i: 0, where: where, reveal: !!opt.reveal, end: opt.end, head: opt.head || '' };
+    playFrame();
+  }
+  function storyBox() { return P.where === 'main' ? $('#guide') : $('#kStory'); }
+  function playFrame() {
+    var f = P.F[P.i], last = P.i === P.F.length - 1, box = storyBox();
+    var vis = P.where === 'main' ? $('#mVis') : $('#kVis');
+    vis.innerHTML = f.pic || '';
+    /* label jawaban (.jwb) baru muncul setelah anak memilih, supaya anak menghitung, bukan menyalin */
+    vis.classList.toggle('hidejwb', !!(f.ask && !P.reveal));
+    var h = '<div class="sdots" aria-hidden="true">' + P.F.map(function (x, i) { return '<i class="' + (i < P.i ? 'ok' : i === P.i ? 'now' : '') + '"></i>'; }).join('') + '</div>';
+    if (P.head && P.i === 0) h += '<p class="shead">' + esc(P.head) + '</p>';
+    /* frame terakhir selalu bertanya (jawabannya baru muncul setelah dipilih); di kartu kalimat aslinya dipakai */
+    var sayT = last && f.ask && !P.reveal ? 'Jadi, ' + P.n + '² = ?' : f.say, subT = last && f.ask && !P.reveal ? 'Pilih jawabannya.' : f.sub;
+    h += '<p class="ssay">' + sayT + '</p>' + (subT ? '<p class="ssub">' + subT + '</p>' : '');
+    if (f.ask && !P.reveal) h += pickButtons(options(f.ask.a, f.ask.opts));
+    else {
+      if (f.ask) h += '<p class="sans">' + fmt(f.ask.a) + '</p>';
+      h += '<button type="button" class="btn main snext">' + (last ? (P.where === 'kartu' ? 'Latihan bab ini ▶' : 'Selesai ▶') : 'Lanjut ▶') + '</button>';
+    }
+    box.innerHTML = h; box.hidden = false;
+    var p = [sayText(strip(sayT).replace('= ?', 'berapa?'))]; if (subT) p.push(200, sayText(strip(subT)));
     say(p);
   }
+  function storyNext() {
+    if (P.i < P.F.length - 1) { P.i++; playFrame(); return; }
+    var end = P.end; P = null; if (end) end();
+  }
+  function storyClick(e) {
+    if (!P) return;
+    var nx = e.target.closest('.snext'); if (nx) { stopSay(); return storyNext(); }
+    var k = e.target.closest('.pick'); if (!k || k.disabled) return;
+    var f = P.F[P.i];
+    if (+k.dataset.v === f.ask.a) {
+      k.classList.add('good'); $$('.pick', storyBox()).forEach(function (x) { x.disabled = true; });
+      var last = P.i === P.F.length - 1;
+      (P.where === 'main' ? $('#mVis') : $('#kVis')).classList.remove('hidejwb');
+      if (last) { stopSay(); return setTimeout(storyNext, 700); }
+      say([praise()], function () { setTimeout(storyNext, 500); });
+    } else { k.disabled = true; k.classList.add('bad'); wobble(k); say(['Belum. Lihat gambarnya lagi, ya.']); }
+  }
+  $('#guide').addEventListener('click', storyClick);
+  $('#kStory').addEventListener('click', storyClick);
+
+  /* ---------- kartu: cerita satu bilangan, jawaban sudah terlihat ---------- */
+  var kartuN = 0;
+  function openKartu(n) {
+    kartuN = n; var b = BAB_OF[n];
+    $('#kTitle').innerHTML = n + '<sup>2</sup> = ?';
+    $('#kBab').textContent = nobreak('Bab ' + b.id + ': ' + b.nama);
+    $('#kartu').style.setProperty('--c', b.warna);
+    show('kartu');
+    startStory(n, 'kartu', { reveal: true, end: function () { startBab(BAB_OF[kartuN]); } });
+  }
   $('#kSay').addEventListener('click', function () { openKartu(kartuN); });
-  $('#kPlay').addEventListener('click', function () { startBab(BAB_OF[kartuN]); });
+  $('#kPlay').addEventListener('click', function () { stopSay(); startBab(BAB_OF[kartuN]); });
 
   /* ---------- sesi latihan ---------- */
   var Q = null;
@@ -271,57 +266,57 @@
     while (news.length || rest.length) { if (news.length) out.push(news.shift()); if (rest.length) out.push(rest.shift()); if (rest.length && out.length % 3 === 2) out.push(rest.shift()); }
     return out;
   }
-  /* angka ribuan pakai titik, dan hitungan (mis. 8 + 8 = 16) tidak terpotong baris */
-  function jurusLine(x) { return esc(x).replace(/\b\d{4,}\b/g, function (m) { return fmt(m); }).replace(/\d[\d.]*(?:\s*[+×−=]\s*\d[\d.]*)+/g, function (m) { return '<span class="nw">' + m + '</span>'; }); }
-  function nobreak(t) { return t.replace(/–/g, '\u2060–\u2060'); }
+  function nobreak(t) { return t.replace(/–/g, '⁠–⁠'); }
+  function ketik() { return !!S.ketik; }
   function startBab(b) {
+    stopSay();
     Q = { b: b, list: buildSession(b), i: 0, got: 0, newly: [], again: {} };
     $('#main').style.setProperty('--c', b.warna);
+    $('#main').classList.toggle('ketik', ketik());
     $('#mBab').textContent = nobreak('Bab ' + b.id + ': ' + b.nama);
-    /* jurus ditampilkan per kalimat sebagai langkah bernomor */
-    $('#jurusText').innerHTML = (b.jurus.match(/[^.!]+[.!]*/g) || []).map(function (x) { return '<li>' + jurusLine(x.trim()) + '</li>'; }).join('');
-    Q.i = 0; drawDots(); $('#main').classList.remove('solo'); $('#cgChip').hidden = true;
-    $('#eq').hidden = true; $('#helpBtn').hidden = true; $('#guide').hidden = true; $('#mVis').innerHTML = '';
-    show('main');
-    if (!b.nums.some(seenBefore)) { $('#jurus').hidden = false; $('#main').classList.add('intro'); say([b.jurus]); }
-    else { $('#jurus').hidden = true; ask(); }
+    drawDots(); show('main');
+    /* bab baru: dengarkan dulu cerita contohnya, baru latihan */
+    var A = window.AJAR && window.AJAR[b.id];
+    if (!b.nums.some(seenBefore) && A) { setMode('story'); startStory(A.contoh, 'main', { head: 'Kenalan dulu, yuk!', end: ask }); }
+    else ask();
   }
-  $('#jurusGo').addEventListener('click', function () { $('#jurus').hidden = true; if ($('#main').classList.contains('intro')) { $('#main').classList.remove('intro'); ask(); } });
-  $('#jurusOpen').addEventListener('click', function () { $('#jurus').hidden = false; say([Q.b.jurus]); });
 
-  var entry = '', mode = 'ask', st = null, si = 0, helped = false, wrongOnce = false;
+  var entry = '', mode = 'ask', helped = false, wrongOnce = false;
+  function setMode(m) {
+    mode = m; var story = m === 'story';
+    $('#main').classList.toggle('instory', story);
+    $('#guide').hidden = !story; $('#eq').hidden = story; $('#helpBtn').hidden = story; $('#picks').hidden = story || ketik();
+    if (story) { $('#main').classList.remove('solo'); $('#cgChip').hidden = true; }
+  }
   function drawDots() { $('#prog').innerHTML = Q.list.map(function (n, i) { return '<i class="' + (i < Q.i ? 'ok' : i === Q.i ? 'now' : '') + '"></i>'; }).join(''); }
+  function askPic(n) { return n <= 25 && window.GB ? GB.nampan(n, n, {}) : visual(n, false); }
   function ask() {
     if (Q.i >= Q.list.length) return finish();
-    var n = Q.list[Q.i]; entry = ''; helped = false; wrongOnce = false; mode = 'ask';
-    drawDots();
+    var n = Q.list[Q.i]; entry = ''; helped = false; wrongOnce = false;
+    setMode('ask'); drawDots();
     $('#qNum').innerHTML = n + '<sup>2</sup>';
     /* GASING: konkret dulu (gambar), lalu mencongak tanpa gambar setelah lancar */
     var cg = lvl(n) >= 2; $('#main').classList.toggle('solo', cg); $('#cgChip').hidden = !cg;
-    $('#mVis').innerHTML = cg ? '' : visual(n, false);
-    $('#guide').hidden = true; $('#guide').innerHTML = '';
-    $('#eq').hidden = false; $('#helpBtn').hidden = false;
+    $('#mVis').innerHTML = cg ? '' : askPic(n);
+    $('#picks').innerHTML = ketik() ? '' : pickButtons(options(n * n)).replace(/^<div class="picks">|<\/div>$/g, '');
     paintEntry();
-    if (!seenBefore(n)) { rec(n); save(); startGuide(true); return; }
+    if (!seenBefore(n)) { rec(n); save(); return help(true); }
     say([n + ' kuadrat, berapa?']);
   }
-  function paintEntry() { var el = mode === 'guide' ? $('#guide .now .box') : $('#ansBox'); if (el) { el.textContent = entry ? fmt(entry) : ''; el.classList.toggle('empty', !entry); } }
-  function startGuide(firstTime) {
-    var n = Q.list[Q.i]; st = steps(n); si = 0; mode = 'guide'; helped = true; entry = '';
-    $('#main').classList.remove('solo'); $('#cgChip').hidden = true; $('#mVis').innerHTML = visual(n, true);
-    $('#eq').hidden = true; $('#helpBtn').hidden = true;
-    var g = $('#guide'); g.hidden = false;
-    g.innerHTML = '<p class="gq">' + n + '<sup>2</sup> = ?</p><p class="gh">' + (firstTime ? 'Bilangan baru! Ayo pakai jurusnya.' : wrongOnce ? 'Belum tepat. Ayo pakai jurusnya, langkah demi langkah.' : 'Ayo pakai jurusnya, langkah demi langkah.') + '</p><ol>' +
-      st.map(function (s, i) { return '<li data-i="' + i + '">' + esc(s.t).replace('{}', '<span class="box empty"></span>') + '</li>'; }).join('') + '</ol>';
-    markGuide();
-    say([(firstTime ? 'Bilangan baru, ' + n + ' kuadrat. ' : '') + 'Ayo pakai jurusnya.', 300, sayText(st[0].t.replace('{}', 'berapa')) + '?']);
+  function paintEntry() { var el = $('#ansBox'); if (el) { el.textContent = entry ? fmt(entry) : (ketik() ? '' : '?'); el.classList.toggle('empty', !entry); } }
+  function help(firstTime) {
+    var n = Q.list[Q.i]; helped = true; setMode('story');
+    startStory(n, 'main', { head: firstTime ? 'Bilangan baru: ' + n + '²' : wrongOnce ? 'Belum tepat. Kita lihat caranya.' : 'Ayo lihat caranya.', end: function () { right(n); } });
   }
-  function markGuide() { $$('#guide li').forEach(function (li, i) { li.className = i < si ? 'ok' : i === si ? 'now' : ''; }); }
-  $('#helpBtn').addEventListener('click', function () { if (mode === 'ask') startGuide(false); });
+  $('#helpBtn').addEventListener('click', function () { if (mode === 'ask') help(false); });
+  $('#picks').addEventListener('click', function (e) {
+    var k = e.target.closest('.pick'); if (!k || mode !== 'ask') return;
+    entry = k.dataset.v; paintEntry(); submit(k);
+  });
 
-  /* papan angka */
+  /* papan angka (mode ketik, pilihan orang tua) */
   $('#pad').addEventListener('click', function (e) {
-    var k = e.target.closest('button'); if (!k || mode === 'wait') return;
+    var k = e.target.closest('button'); if (!k || mode !== 'ask') return;
     var v = k.dataset.k;
     if (v === 'del') entry = entry.slice(0, -1);
     else if (v === 'ok') return submit();
@@ -330,30 +325,20 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.tagName === 'BUTTON') return; /* tombol yang sedang fokus sudah menangani Enter */
-    if (!$('#kilat').hidden) { var kk = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'del' : e.key === 'Enter' ? 'ok' : null; if (kk) kilatKey(kk); return; }
-    if ($('#main').hidden || mode === 'wait' || !$('#jurus').hidden) return;
+    if (!$('#kilat').hidden) { var kk = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'del' : e.key === 'Enter' ? 'ok' : null; if (kk && ketik()) kilatKey(kk); return; }
+    if ($('#main').hidden || mode !== 'ask' || !ketik()) return;
     if (/^\d$/.test(e.key) && entry.length < 5) { entry = (entry === '0' ? '' : entry) + e.key; paintEntry(); }
     else if (e.key === 'Backspace') { entry = entry.slice(0, -1); paintEntry(); }
     else if (e.key === 'Enter') submit();
   });
-  function submit() {
+  function submit(btn) {
     if (!entry) return;
     var n = Q.list[Q.i], val = +entry;
-    if (mode === 'guide') {
-      var s = st[si];
-      if (val === s.a) {
-        var li = $('#guide li[data-i="' + si + '"]'); li.querySelector('.box').textContent = fmt(s.a); li.querySelector('.box').classList.remove('empty');
-        si++; entry = '';
-        if (si >= st.length) return right(n);
-        markGuide(); say([sayText(st[si].t.replace('{}', 'berapa')) + '?']);
-      } else { wobble($('#guide .now')); entry = ''; paintEntry(); say(['Coba lagi.', 200, sayText(s.t.replace('{}', 'berapa')) + '?']); }
-      return;
-    }
-    if (val === n * n) return right(n);
-    /* salah: turun satu tingkat, tunjukkan jurusnya; sesudahnya ditanya lagi tanpa bantuan (lihat right) */
-    wrongOnce = true; levelDown(n); wobble($('#eq'));
-    mode = 'wait'; entry = ''; paintEntry();
-    say(['Hampir! Ayo lihat jurusnya.'], function () { startGuide(false); });
+    if (val === n * n) { if (btn) btn.classList.add('good'); return right(n); }
+    /* salah: turun satu tingkat, lalu lihat ceritanya; sesudahnya ditanya lagi tanpa bantuan (lihat right) */
+    wrongOnce = true; levelDown(n); wobble(btn || $('#eq')); if (btn) btn.classList.add('bad');
+    mode = 'wait';
+    say(['Hampir! Ayo lihat caranya.'], function () { entry = ''; help(false); });
   }
   function wobble(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
   function right(n) {
@@ -370,25 +355,29 @@
   }
   function finish() {
     $('#rStars').textContent = Q.got;
-    $('#rNew').innerHTML = Q.newly.length ? 'Kotak baru penuh: ' + Q.newly.map(function (n) { return '<b>' + n + '²</b>'; }).join(' ') : 'Kotak di peta jadi penuh setelah 3 kali benar tanpa bantuan. Main lagi besok, kotakmu makin penuh!';
+    $('#rNew').innerHTML = Q.newly.length ? 'Kotak baru penuh: ' + Q.newly.map(function (n) { return '<b>' + n + '²</b>'; }).join(' ') : 'Main lagi besok, kotakmu makin penuh!';
     var bm = Q.b.nums.filter(mastered).length;
-    $('#rCount').innerHTML = 'Bab ' + Q.b.id + ': <b>' + bm + '</b> dari ' + Q.b.nums.length + ' kotak dikuasai';
+    $('#rCount').innerHTML = 'Bab ' + Q.b.id + ': <b>' + bm + '</b> dari ' + Q.b.nums.length + ' kotak penuh. Kotak jadi penuh setelah 3 kali benar sendiri, di hari yang berbeda.';
     show('hasil');
-    say(['Selesai! Kamu dapat ' + Q.got + ' bintang.', 300, Q.newly.length ? 'Ada ' + Q.newly.length + ' kotak baru di peta.' : 'Latihan lagi besok, ya.']);
+    say(['Selesai! Kamu dapat ' + Q.got + ' bintang.', 300, Q.newly.length ? 'Ada ' + Q.newly.length + ' kotak baru di peta.' : 'Main lagi besok, ya.']);
   }
   $('#rAgain').addEventListener('click', function () { startBab(Q.b); });
-  $$('[data-peta]').forEach(function (b) { b.addEventListener('click', function () { stopSay(); K = null; $('#kOver').hidden = true; drawPeta(); show('peta'); }); });
+  $$('[data-peta]').forEach(function (b) { b.addEventListener('click', function () { stopSay(); P = null; K = null; $('#kOver').hidden = true; drawPeta(); show('peta'); }); });
 
   /* ---------- kilat: 60 detik, hanya bilangan yang sudah pernah dilatih ---------- */
   function kilatPool() { var o = []; for (var n = 1; n <= 100; n++) if (lvl(n) >= 2) o.push(n); return o; }
   var K = null;
   $('#goKilat').addEventListener('click', function () {
     K = { pool: kilatPool(), score: 0, end: Date.now() + 60000, n: 0, entry: '', lock: false };
-    $('#kOver').hidden = true;
+    $('#kOver').hidden = true; $('#kilat').classList.toggle('ketik', ketik());
     show('kilat'); nextKilat(); tickKilat();
     say(['Kilat! Jawab sebanyak-banyaknya dalam satu menit. Kalahkan rekormu.']);
   });
-  function nextKilat() { var n; do { n = K.pool[Math.floor(Math.random() * K.pool.length)]; } while (n === K.n && K.pool.length > 1); K.n = n; K.entry = ''; K.lock = false; $('#kqNum').innerHTML = n + '<sup>2</sup>'; $('#kBox').textContent = ''; }
+  function nextKilat() {
+    var n; do { n = K.pool[Math.floor(Math.random() * K.pool.length)]; } while (n === K.n && K.pool.length > 1);
+    K.n = n; K.entry = ''; K.lock = false; $('#kqNum').innerHTML = n + '<sup>2</sup>'; $('#kBox').textContent = ketik() ? '' : '?';
+    $('#kPicks').innerHTML = ketik() ? '' : pickButtons(options(n * n)).replace(/^<div class="picks">|<\/div>$/g, '');
+  }
   function tickKilat() {
     if (!K) return; var left = Math.max(0, Math.ceil((K.end - Date.now()) / 1000));
     $('#kTime').textContent = left; $('#kScore').textContent = K.score;
@@ -402,26 +391,31 @@
     $('#kOverText').innerHTML = 'Skor <b>' + s + '</b>' + (rec2 ? '<br>Rekor baru!' : '<br>Rekor: ' + S.best);
     say([rec2 ? 'Rekor baru! ' + s + ' benar.' : s + ' benar. Rekormu ' + S.best + '.']);
   }
+  function kilatAnswer(v, btn) {
+    if (!K || K.lock) return;
+    if (v === K.n * K.n) { K.score++; if (btn) btn.classList.add('good'); $('#kBox').classList.add('good'); setTimeout(function () { $('#kBox').classList.remove('good'); }, 200); nextKilat(); return; }
+    wobble(btn || $('#kEq')); if (btn) btn.classList.add('bad');
+    $('#kBox').textContent = fmt(K.n * K.n); K.entry = ''; K.lock = true; var hold = K.n; setTimeout(function () { if (K && K.n === hold) nextKilat(); }, 900);
+  }
+  $('#kPicks').addEventListener('click', function (e) { var k = e.target.closest('.pick'); if (k) kilatAnswer(+k.dataset.v, k); });
   $('#kPad').addEventListener('click', function (e) { var k = e.target.closest('button'); if (k) kilatKey(k.dataset.k); });
   function kilatKey(v) {
     if (!K || K.lock) return;
     if (v === 'del') K.entry = K.entry.slice(0, -1);
-    else if (v === 'ok') {
-      if (!K.entry) return;
-      if (+K.entry === K.n * K.n) { K.score++; $('#kBox').classList.add('good'); setTimeout(function () { $('#kBox').classList.remove('good'); }, 200); nextKilat(); return; }
-      wobble($('#kEq')); $('#kBox').textContent = fmt(K.n * K.n); K.entry = ''; K.lock = true; var hold = K.n; setTimeout(function () { if (K && K.n === hold) nextKilat(); }, 900); return;
-    } else if (K.entry.length < 5) K.entry = (K.entry === '0' ? '' : K.entry) + v;
+    else if (v === 'ok') { if (K.entry) kilatAnswer(+K.entry); return; }
+    else if (K.entry.length < 5) K.entry = (K.entry === '0' ? '' : K.entry) + v;
     $('#kBox').textContent = K.entry ? fmt(K.entry) : '';
   }
   $('#kDone').addEventListener('click', function () { $('#kOver').hidden = true; drawPeta(); show('peta'); });
 
   /* ---------- orang tua ---------- */
-  $('#ortuBtn').addEventListener('click', function () { $('#allBab').checked = S.all; $('#ortu').showModal(); });
+  $('#ortuBtn').addEventListener('click', function () { $('#allBab').checked = S.all; $('#ketik').checked = !!S.ketik; $('#ortu').showModal(); });
   $('#allBab').addEventListener('change', function () { S.all = this.checked; save(); drawPeta(); });
+  $('#ketik').addEventListener('change', function () { S.ketik = this.checked; save(); });
   $('#resetBtn').addEventListener('click', function () { if (confirm('Hapus semua kemajuan Kotak Kuadrat di tablet ini?')) { S = { m: {}, stars: 0, best: 0, all: false, open: {} }; save(); $('#ortu').close(); drawPeta(); } });
 
   /* untuk uji otomatis */
-  if (/[?&]uji\b/.test(location.search)) window.__KQ = { BAB: BAB, steps: steps, S: function () { return S; }, babOpen: babOpen, cur: function () { return Q && Q.list[Q.i]; } };
+  if (/[?&]uji\b/.test(location.search)) window.__KQ = { BAB: BAB, frames: frames, options: options, S: function () { return S; }, babOpen: babOpen, cur: function () { return Q && Q.list[Q.i]; }, P: function () { return P; } };
 
   drawPeta(); show('peta');
 })();
